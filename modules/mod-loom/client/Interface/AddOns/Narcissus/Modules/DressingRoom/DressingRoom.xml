@@ -1,0 +1,710 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="Preload.lua" />
+    <Script file="SlotFrame.lua" />
+    <Script file="OptionButton.lua" />
+    <Script file="TaintPopup.lua" />
+    <Script file="TransmogSetFrame.lua" />
+    <Script file="DressingRoom.lua" />
+    <Button name="NarciDressingRoomItemButtonTemplate" virtual="true">
+        <Size x="26" y="26" />
+        <Frames>
+            <Button parentKey="SecondaryButton" hidden="true">
+                <Size x="14" y="14" />
+                <Anchors>
+                    <Anchor point="CENTER" relativePoint="CENTER" x="10.6" y="10.6" />
+                </Anchors>
+                <Layers>
+                    <Layer level="OVERLAY" textureSubLevel="2">
+                        <Texture parentKey="GreenTick" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\GreenTick" hidden="false">
+                            <Size x="12" y="12" />
+                            <Anchors>
+                                <Anchor point="CENTER" relativePoint="BOTTOM" y="1" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+            </Button>
+        </Frames>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture parentKey="ItemIcon">
+                    <Size x="22" y="22" />
+                    <TexCoords left="0.075" right="0.925" top="0.075" bottom="0.925" />
+                    <Anchors>
+                        <Anchor point="CENTER" />
+                    </Anchors>
+                </Texture>
+                <Texture parentKey="IconMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE" hidden="true">
+					</Texture>
+            </Layer>
+            <Layer level="BACKGROUND" textureSubLevel="1">
+                <Texture parentKey="SecondaryItemIcon">
+                    <Size x="12" y="12" />
+                    <TexCoords left="0.075" right="0.925" top="0.075" bottom="0.925" />
+                </Texture>
+                <Texture parentKey="SecondaryItemIconMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE" hidden="true">
+					</Texture>
+            </Layer>
+            <Layer level="ARTWORK">
+                <Texture parentKey="InnerHighlight" setAllPoints="true" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\ItemBorderInnerHighlight" hidden="true" alphaMode="ADD" Alpha="0">
+                    <Size x="34" y="34" />
+                    <Anchors>
+                        <Anchor point="CENTER" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="OVERLAY">
+                <Texture parentKey="Border" setAllPoints="true" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\ItemBorder">
+                    <TexCoords left="0" right="0.5" top="0" bottom="1" />
+                    <Size x="68" y="68" />
+                    <Anchors>
+                        <Anchor point="CENTER" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="OVERLAY" textureSubLevel="1">
+                <Texture parentKey="GreenTick" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\GreenTick" hidden="true">
+                    <Size x="13" y="13" />
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="BOTTOM" y="2" />
+                    </Anchors>
+                </Texture>
+                <Texture parentKey="YellowStar" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\YellowStar" hidden="true">
+                    <Size x="14" y="14" />
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="BOTTOM" y="2" />
+                    </Anchors>
+                </Texture>
+                <Texture parentKey="RedEye" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\RedEye" hidden="true">
+                    <Size x="12" y="12" />
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" x="-9" y="9" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="OVERLAY" textureSubLevel="2">
+                <Texture parentKey="BorderShine" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\ItemBorderOuterHighlight" hidden="true" alphaMode="ADD">
+                    <Size x="68" y="68" />
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" y="0" />
+                    </Anchors>
+                    <Animations>
+                        <AnimationGroup parentKey="Shine">
+                            <Alpha smoothing="OUT" order="1" duration="0.12" fromAlpha="0" toAlpha="1" />
+                            <Scale smoothing="OUT" order="1" duration="0.25" scaleX="0.714286" scaleY="0.714286" />
+                            <Alpha smoothing="OUT" order="2" startDelay="0.25" duration="0.5" fromAlpha="1" toAlpha="0" />
+                            <Scripts>
+                                <OnFinished>
+                                    self:GetParent():Hide();
+                                </OnFinished>
+                                <OnStop>
+                                    self:GetParent():Hide();
+                                </OnStop>
+                            </Scripts>
+                        </AnimationGroup>
+                    </Animations>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciDressingRoomItemButtonMixin");
+            do local __t = ((self.SecondaryItemIcon and self.SecondaryItemIcon:GetParent()) and (self.SecondaryItemIcon and self.SecondaryItemIcon:GetParent()).SecondaryButton); if __t then self.SecondaryItemIcon:SetPoint("CENTER", __t, "CENTER", 0, 0); end end
+            self:OnLoad();
+        </OnLoad>
+            <OnEnter> self:OnEnter(motion); </OnEnter>
+            <OnLeave> self:OnLeave(motion); </OnLeave>
+            <OnClick> self:OnClick(button, down); </OnClick>
+            <OnMouseDown> self:OnMouseDown(button); </OnMouseDown>
+            <OnDragStart> self:OnDragStart(button); </OnDragStart>
+            <OnDragStop> self:OnDragStop(); </OnDragStop>
+        </Scripts>
+    </Button>
+    <Texture name="NarciDressingRoomBackgroundTemplate" parentKey="ModelBackgroundOverlay" virtual="true" Alpha="0">
+        <Animations>
+            <AnimationGroup parentKey="animIn">
+                <Alpha fromAlpha="0" toAlpha="1" duration="0.5" order="1" />
+                <Scripts>
+                    <OnFinished>
+						local background = self:GetParent():GetParent().ModelBackground;
+						if background then
+							background:SetAtlas(self:GetParent():GetAtlas());
+						end
+					</OnFinished>
+                </Scripts>
+            </AnimationGroup>
+        </Animations>
+    </Texture>
+    <Button name="NarciDressingRoomOptionButtonTemplate" virtual="true">
+        <Size x="32" y="32" />
+        <HitRectInsets>
+            <AbsInset left="0" right="0" top="0" bottom="0" />
+        </HitRectInsets>
+        <Layers>
+            <Layer level="BACKGROUND" textureSubLevel="1">
+                <Texture setAllPoints="true" parentKey="Background">
+                    <TexCoords left="0" right="0.5" top="0" bottom="1" />
+                    <Size x="48" y="48" />
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" x="0" y="0" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="BACKGROUND" textureSubLevel="2">
+                <Texture parentKey="Icon" Alpha="0.8" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\Icons">
+                    <TexCoords left="0" right="0.25" top="0" bottom="0.25" />
+                    <Size x="36" y="36" />
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" x="0" y="0" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="ARTWORK" textureSubLevel="3">
+                <FontString inherits="NarciFontMedium12" justifyH="LEFT" justifyV="MIDDLE" parentKey="Label" hidden="true">
+                    <Color r="0.8" g="0.8" b="0.8" a="1" />
+                    <Anchors>
+                        <Anchor point="LEFT" relativePoint="RIGHT" x="4" y="0" />
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciDressingRoomOptionButtonMixin");
+            do local p = self:GetParent(); if p then p.RightButtons = p.RightButtons or {}; table.insert(p.RightButtons, self); end end
+            self:OnLoad();
+        </OnLoad>
+            <OnEnter> self:OnEnter(motion); </OnEnter>
+            <OnLeave> self:OnLeave(motion); </OnLeave>
+            <OnMouseDown> self:OnMouseDown(button); </OnMouseDown>
+            <OnMouseUp> self:OnMouseUp(button); </OnMouseUp>
+        </Scripts>
+    </Button>
+    <Frame name="NarciDressingRoomOverlayTemplate" virtual="true" parentKey="NarciDressingRoomOverlay">
+        <Size x="0" y="0" />
+        <Anchors>
+            <Anchor point="TOPLEFT" relativePoint="TOPLEFT" />
+            <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" />
+        </Anchors>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture parentKey="Background" setAllPoints="true" hidden="false">
+                    <Size x="0" y="120" />
+                    <Color r="0" g="0" b="0" a="1" />
+                    <Gradient orientation="VERTICAL">
+                        <MinColor a="0.8" r="1" g="1" b="1" />
+                        <MaxColor a="0" r="1" g="1" b="1" />
+                    </Gradient>
+                </Texture>
+                <Texture parentKey="Blackness" setAllPoints="true" hidden="false">
+                    <Color r="0" g="0" b="0" a="0.2" />
+                    <Gradient orientation="VERTICAL">
+                        <MinColor a="1" r="1" g="1" b="1" />
+                        <MaxColor a="1" r="1" g="1" b="1" />
+                    </Gradient>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Frame parentKey="OptionFrame">
+                <Size x="8" y="240" />
+                <Anchors>
+                    <Anchor point="BOTTOMLEFT" relativePoint="BOTTOMRIGHT" x="-1" />
+                </Anchors>
+                <Frames>
+                    <Button parentKey="ShareButton" inherits="NarciDressingRoomOptionButtonTemplate">
+                        <Anchors>
+                            <Anchor point="BOTTOMLEFT" relativePoint="BOTTOMLEFT" x="0" y="6" />
+                        </Anchors>
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciDressingRoomOptionButtonMixin");
+            do local p = self:GetParent(); if p then p.RightButtons = p.RightButtons or {}; table.insert(p.RightButtons, self); end end
+            self:OnLoad();
+								self.Label:SetText(Narci.L["Item List"]);
+								self.Icon:SetTexCoord(0, 0.25, 0.5, 0.75);
+        </OnLoad>
+                        </Scripts>
+                    </Button>
+                    <Frame name="NarciDressingRoomSharedPopup" parentKey="SharedPopup" inherits="NarciFrameBorderTemplate" hidden="true" frameStrata="DIALOG">
+                        <Size x="256" y="251" />
+                        <Frames>
+                            <Frame parentKey="GearTextContainer" inherits="NarciScrollEditBoxTemplate" name="NarciDressingRoomGearTextsClipborad">
+                                <Size x="240" y="112" />
+                                <Anchors>
+                                    <Anchor point="BOTTOM" relativePoint="BOTTOM" x="0" y="8" />
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="OVERLAY">
+                                        <Texture parentKey="HeaderLogo" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\SharePopupHeaderIcon">
+                                            <TexCoords left="0" right="0.25" top="0" bottom="1" />
+                                            <Size x="12" y="12" />
+                                            <Anchors>
+                                                <Anchor point="BOTTOMLEFT" relativePoint="TOPLEFT" x="8" y="-4" />
+                                            </Anchors>
+                                        </Texture>
+                                        <FontString parentKey="Header" inherits="NarciFontNormal10" text="Item List" justifyH="LEFT">
+                                            <Size x="120" y="12" />
+                                            <Color r="0.286" g="0.8" b="0.93" />
+                                        </FontString>
+                                    </Layer>
+                                </Layers>
+                                <Scripts>
+                                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciFrameBorderMixin");
+            Mixin(self, "NarciScrollEditBoxMixin");
+            self.cornerRadius = 4;
+            self.isSubFrame = true;
+            self.cornerRadius = 4;
+            self.isSubFrame = "true";
+            do local __t = ((self.Header and self.Header:GetParent()) and (self.Header and self.Header:GetParent()).HeaderLogo); if __t then self.Header:SetPoint("LEFT", __t, "RIGHT", 2, 0); end end
+            self:PostLoad();
+        </OnLoad>
+                                </Scripts>
+                            </Frame>
+                            <Button parentKey="ItemIDToggle">
+                                <Size x="12" y="12" />
+                                <HitRectInsets>
+                                    <AbsInset left="-4" right="-80" top="-4" bottom="-4" />
+                                </HitRectInsets>
+                                <Layers>
+                                    <Layer level="BACKGROUND" textureSubLevel="2">
+                                        <Texture setAllPoints="true">
+                                            <Color r="0" g="0" b="0" a="0.9" />
+                                            <Size x="12" y="12" />
+                                            <Anchors>
+                                                <Anchor point="CENTER" />
+                                            </Anchors>
+                                        </Texture>
+                                    </Layer>
+                                    <Layer level="BORDER">
+                                        <Texture file="Interface\AddOns\Narcissus\Art\BasicShapes\Square-GreyBorder" Alpha="1" parentKey="NormalBorder">
+                                            <Size x="12" y="12" />
+                                            <Anchors>
+                                                <Anchor point="TOPLEFT" />
+                                            </Anchors>
+                                        </Texture>
+                                    </Layer>
+                                    <Layer level="OVERLAY" textureSubLevel="4">
+                                        <FontString inherits="NarciFontMedium12" justifyH="LEFT" justifyV="MIDDLE" parentKey="Label" text="ItemID">
+                                            <Size x="0" y="0" />
+                                            <Color r="0.72" g="0.72" b="0.72" />
+                                        </FontString>
+                                        <Texture file="Interface\AddOns\Narcissus\Art\Widgets\Arrows\Tick" parentKey="Tick" hidden="true">
+                                            <Size x="12" y="12" />
+                                            <Anchors>
+                                                <Anchor point="CENTER" />
+                                            </Anchors>
+                                        </Texture>
+                                    </Layer>
+                                </Layers>
+                                <HighlightTexture file="Interface\AddOns\Narcissus\Art\BasicShapes\Square-WhiteBorder" parentKey="Highlight">
+                                    <Size x="12" y="12" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" />
+                                    </Anchors>
+                                </HighlightTexture>
+                                <Scripts>
+                                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciDressingRoomItemIDToggleMixin");
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).GearTextContainer); if __t then self:SetPoint("BOTTOMLEFT", __t, "TOP", 48, -4); end end
+            do local __t = ((self.Label and self.Label:GetParent()) and (self.Label and self.Label:GetParent()).NormalBorder); if __t then self.Label:SetPoint("LEFT", __t, "RIGHT", 4, 0); end end
+        </OnLoad>
+                                    <OnShow> self:OnShow(); </OnShow>
+                                    <OnClick> self:OnClick(button, down); </OnClick>
+                                </Scripts>
+                            </Button>
+                            <EditBox parentKey="ExternalLink" autoFocus="false" letters="1000" multiLine="false" inherits="NarciResponsiveEditBoxTemplate">
+                                <Size x="240" y="42" />
+                                <Layers>
+                                    <Layer level="OVERLAY">
+                                        <Texture parentKey="HeaderLogo" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\SharePopupHeaderIcon">
+                                            <TexCoords left="0.25" right="0.5" top="0" bottom="1" />
+                                            <Size x="12" y="12" />
+                                            <Anchors>
+                                                <Anchor point="BOTTOMLEFT" relativePoint="TOPLEFT" x="8" y="-4" />
+                                            </Anchors>
+                                        </Texture>
+                                        <FontString inherits="NarciFontNormal10" text="Wowhead" justifyH="LEFT" parentKey="NarciCQ_r22">
+                                            <Size x="120" y="12" />
+                                            <Color r="0.816" g="0.267" b="0.267" />
+                                        </FontString>
+                                    </Layer>
+                                </Layers>
+                                <Scripts>
+                                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciFrameBorderMixin");
+            Mixin(self, "NarciResponsiveClipboardMixin");
+            self.cornerRadius = 4;
+            self.isSubFrame = true;
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).GearTextContainer); if __t then self:SetPoint("BOTTOM", __t, "TOP", 0, 12); end end
+            do local __t = ((self.NarciCQ_r22 and self.NarciCQ_r22:GetParent()) and (self.NarciCQ_r22 and self.NarciCQ_r22:GetParent()).HeaderLogo); if __t then self.NarciCQ_r22:SetPoint("LEFT", __t, "RIGHT", 2, 0); end end
+            self:OnLoad();
+        </OnLoad>
+                                </Scripts>
+                            </EditBox>
+                            <EditBox parentKey="SlashCommand" autoFocus="false" letters="1000" multiLine="false" inherits="NarciResponsiveEditBoxTemplate">
+                                <Size x="240" y="42" />
+                                <Layers>
+                                    <Layer level="OVERLAY">
+                                        <Texture parentKey="HeaderLogo" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\SharePopupHeaderIcon">
+                                            <TexCoords left="0.5" right="0.75" top="0" bottom="1" />
+                                            <Size x="12" y="12" />
+                                            <Anchors>
+                                                <Anchor point="BOTTOMLEFT" relativePoint="TOPLEFT" x="8" y="-4" />
+                                            </Anchors>
+                                        </Texture>
+                                        <FontString parentKey="Header" inherits="NarciFontNormal10" text="In-Game Command" justifyH="LEFT">
+                                            <Size x="120" y="12" />
+                                            <Color r="0.957" g="0.753" b="0.165" />
+                                        </FontString>
+                                    </Layer>
+                                </Layers>
+                                <Scripts>
+                                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciFrameBorderMixin");
+            Mixin(self, "NarciResponsiveClipboardMixin");
+            self.cornerRadius = 4;
+            self.isSubFrame = true;
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).ExternalLink); if __t then self:SetPoint("BOTTOM", __t, "TOP", 0, 12); end end
+            do local __t = ((self.Header and self.Header:GetParent()) and (self.Header and self.Header:GetParent()).HeaderLogo); if __t then self.Header:SetPoint("LEFT", __t, "RIGHT", 2, 0); end end
+            self:OnLoad();
+        </OnLoad>
+                                </Scripts>
+                            </EditBox>
+                        </Frames>
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciFrameBorderMixin");
+            self.cornerRadius = 8;
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).ShareButton); if __t then self:SetPoint("BOTTOMLEFT", __t, "BOTTOMRIGHT", -2, -8); end end
+            self:OnLoad();
+        </OnLoad>
+                            <OnHide>
+								self:Hide();
+							</OnHide>
+                        </Scripts>
+                    </Frame>
+                    <Button parentKey="InspectButton" inherits="NarciDressingRoomOptionButtonTemplate" motionScriptsWhileDisabled="true">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciDressingRoomOptionButtonMixin");
+            do local p = self:GetParent(); if p then p.RightButtons = p.RightButtons or {}; table.insert(p.RightButtons, self); end end
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).ShareButton); if __t then self:SetPoint("BOTTOM", __t, "TOP", 0, 24); end end
+            self:OnLoad();
+								self.targetModelText = Narci.L["Use Target Model"];
+								self.yourModelText = Narci.L["Use Your Model"];
+								self.disabledText = "|cff959595".. Narci.L["Cannot Inspect Target"];
+								self.Icon:SetTexCoord(0.25, 0.5, 0, 0.25);
+        </OnLoad>
+                            <OnDisable>
+								self.Icon:SetTexCoord(0.25, 0.5, 0.25, 0.5);
+								self.Label:SetText(self.disabledText);
+							</OnDisable>
+                            <OnEnable>
+								self.Icon:SetTexCoord(0.25, 0.5, 0, 0.25);
+								if self.useTargetModel then
+									self.Label:SetText(self.targetModelText);
+								else
+									self.Label:SetText(self.yourModelText);
+								end
+							</OnEnable>
+                        </Scripts>
+                    </Button>
+                    <Button parentKey="SpinButton" inherits="NarciDressingRoomOptionButtonTemplate">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciDressingRoomOptionButtonMixin");
+            do local p = self:GetParent(); if p then p.RightButtons = p.RightButtons or {}; table.insert(p.RightButtons, self); end end
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).ShareButton); if __t then self:SetPoint("BOTTOM", __t, "TOP", 0, 48); end end
+            self:OnLoad();
+        </OnLoad>
+                        </Scripts>
+                    </Button>
+                </Frames>
+            </Frame>
+            <Frame parentKey="SlotFrame" hidden="true" Mixin="NarciDressingRoomSlotFrameMixin">
+                <Size x="64" y="80" />
+                <Layers>
+                    <Layer>
+                        <FontString inherits="NarciIndicatorLetter" justifyH="CENTER" justifyV="MIDDLE" parentKey="Notification" Alpha="0" hidden="true">
+                            <Color r="1" g="1" b="1" />
+                            <Animations>
+                                <AnimationGroup parentKey="fadeOut">
+                                    <Alpha fromAlpha="0" toAlpha="1" duration="0.15" order="1" />
+                                    <Alpha startDelay="0.8" fromAlpha="1" toAlpha="0" duration="1.2" order="2" />
+                                </AnimationGroup>
+                            </Animations>
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <Frame parentKey="SlotContainer" />
+                </Frames>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            do local __t = (((self and self:GetParent()) and (self and self:GetParent()):GetParent()) and ((self and self:GetParent()) and (self and self:GetParent()):GetParent()).ModelScene); if __t then self:SetPoint("BOTTOM", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+        </OnLoad>
+                    <OnEnter> self:OnEnter(motion); </OnEnter>
+                    <OnLeave> self:OnLeave(motion); </OnLeave>
+                    <OnHide> self:OnHide(); </OnHide>
+                </Scripts>
+            </Frame>
+            <Button parentKey="UndressButton">
+                <Size x="32" y="32" />
+                <Anchors>
+                    <Anchor point="CENTER" relativeTo="DressUpFrame" relativePoint="TOPLEFT" x="80" y="-42" />
+                </Anchors>
+                <HitRectInsets>
+                    <AbsInset left="-12" right="-12" top="-2" bottom="-2" />
+                </HitRectInsets>
+                <Layers>
+                    <Layer level="OVERLAY">
+                        <Texture parentKey="Shirt">
+                            <TexCoords left="0" right="0.5" top="0" bottom="0.5" />
+                            <Size x="36" y="36" />
+                            <Anchors>
+                                <Anchor point="CENTER" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                    <Layer level="OVERLAY" textureSubLevel="1">
+                        <Texture parentKey="Arrow">
+                            <TexCoords left="0.5" right="1" top="0" bottom="0.5" />
+                            <Size x="36" y="36" />
+                            <Animations>
+                                <AnimationGroup parentKey="AnimDrop">
+                                    <Translation order="1" smoothing="OUT" duration="0.25" offsetY="-4" />
+                                    <Alpha order="1" fromAlpha="1" toAlpha="0" duration="0.25" />
+                                    <Translation order="2" duration="0" offsetY="14" />
+                                    <Alpha order="3" fromAlpha="0" toAlpha="1" duration="0.25" />
+                                    <Translation smoothing="OUT" order="3" duration="0.5" offsetY="-10" />
+                                </AnimationGroup>
+                            </Animations>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self.Arrow and self.Arrow:GetParent()) and (self.Arrow and self.Arrow:GetParent()).Shirt); if __t then self.Arrow:SetPoint("CENTER", __t, "RIGHT", -4, 0); end end
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button parentKey="AlteredFormButton">
+                <Size x="28" y="38" />
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture parentKey="Portrait">
+                            <Size x="36" y="45" />
+                            <TexCoords left="0" right="0.25" top="0.375" bottom="1" />
+                            <Anchors>
+                                <Anchor point="BOTTOM" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciDressingRoomAlteredFormButtonMixin");
+            do local __t = (((self and self:GetParent()) and (self and self:GetParent()):GetParent()) and ((self and self:GetParent()) and (self and self:GetParent()):GetParent()).ModelScene); if __t then self:SetPoint("TOPRIGHT", __t, "TOPRIGHT", -4, -6); end end
+            self:OnLoad();
+        </OnLoad>
+                    <OnEnter> self:OnEnter(motion); </OnEnter>
+                    <OnLeave> self:OnLeave(motion); </OnLeave>
+                    <OnClick> self:OnClick(button, down); </OnClick>
+                    <OnDoubleClick> self:OnDoubleClick(button); </OnDoubleClick>
+                    <OnMouseDown> self:OnMouseDown(button); </OnMouseDown>
+                    <OnMouseUp> self:OnMouseUp(button); </OnMouseUp>
+                </Scripts>
+            </Button>
+        </Frames>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciDressingRoomOverlayMixin");
+            do local __t = (((self.Background and self.Background:GetParent()) and (self.Background and self.Background:GetParent()):GetParent()) and ((self.Background and self.Background:GetParent()) and (self.Background and self.Background:GetParent()):GetParent()).ModelScene); if __t then self.Background:SetPoint("BOTTOMLEFT", __t, "BOTTOMLEFT", 0, 0); end end
+            do local __t = (((self.Background and self.Background:GetParent()) and (self.Background and self.Background:GetParent()):GetParent()) and ((self.Background and self.Background:GetParent()) and (self.Background and self.Background:GetParent()):GetParent()).ModelScene); if __t then self.Background:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            do local __t = (((self.Blackness and self.Blackness:GetParent()) and (self.Blackness and self.Blackness:GetParent()):GetParent()) and ((self.Blackness and self.Blackness:GetParent()) and (self.Blackness and self.Blackness:GetParent()):GetParent()).ModelScene); if __t then self.Blackness:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = (((self.Blackness and self.Blackness:GetParent()) and (self.Blackness and self.Blackness:GetParent()):GetParent()) and ((self.Blackness and self.Blackness:GetParent()) and (self.Blackness and self.Blackness:GetParent()):GetParent()).ModelScene); if __t then self.Blackness:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            self:OnLoad();
+        </OnLoad>
+            <OnShow> self:OnShow(); </OnShow>
+            <OnHide> self:OnHide(); </OnHide>
+            <OnEvent> self:OnEvent(event, ...); </OnEvent>
+            <OnSizeChanged> self:OnSizeChanged(w, h); </OnSizeChanged>
+        </Scripts>
+    </Frame>
+    <Frame name="NarciDressingRoomTaintAlertFrame" frameStrata="DIALOG" hidden="true" parent="UIParent" enableMouse="true">
+        <Size x="320" y="72" />
+        <Anchors>
+            <Anchor point="TOP" relativePoint="TOP" y="-135" />
+        </Anchors>
+        <Layers>
+            <Layer>
+                <FontString parentKey="Text1" inherits="GameFontHighlight" text="Press Ctrl+C to copy" justifyH="LEFT">
+                    <Size x="274" y="0" />
+                    <Anchors>
+                        <Anchor point="TOP" y="-26" />
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Frame parentKey="Border" inherits="NarciCQ_DialogBorderDarkTemplate" />
+            <EditBox parentKey="Clipboard" autoFocus="false" letters="1000" multiLine="false" inherits="NarciResponsiveEditBoxTemplate">
+                <Size x="290" y="42" />
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciFrameBorderMixin");
+            Mixin(self, "NarciResponsiveClipboardMixin");
+            self.cornerRadius = 4;
+            self.isSubFrame = true;
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Text1); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -2); end end
+            self:OnLoad();
+        </OnLoad>
+                    <OnCursorChanged>
+						self:HighlightText();
+					</OnCursorChanged>
+                </Scripts>
+            </EditBox>
+            <Button inherits="NarciSquareRedButtonTemplate" parentKey="CloseButton" hidden="false">
+                <Anchors>
+                    <Anchor point="TOPRIGHT" relativePoint="TOPRIGHT" x="-7" y="-7" />
+                </Anchors>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciSquareRedButtonMixin");
+            self.iconFile = "Interface\\AddOns\\Narcissus\\Art\\RedButtons\\Icon-X";
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciRectRedButtonTemplate" parentKey="ShowMoreButton">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciRectRedButtonMixin");
+            do local __t = ((self.Left and self.Left:GetParent()) and (self.Left and self.Left:GetParent()).Center); if __t then self.Left:SetPoint("RIGHT", __t, "LEFT", 0, 0); end end
+            do local __t = ((self.Right and self.Right:GetParent()) and (self.Right and self.Right:GetParent()).Center); if __t then self.Right:SetPoint("LEFT", __t, "Right", 0, 0); end end
+            do local __t = ((self.HighlightLeft and self.HighlightLeft:GetParent()) and (self.HighlightLeft and self.HighlightLeft:GetParent()).HighlightCenter); if __t then self.HighlightLeft:SetPoint("RIGHT", __t, "LEFT", 0, 0); end end
+            do local __t = ((self.HighlightRight and self.HighlightRight:GetParent()) and (self.HighlightRight and self.HighlightRight:GetParent()).HighlightCenter); if __t then self.HighlightRight:SetPoint("LEFT", __t, "Right", 0, 0); end end
+            self.maxWidth = 384;
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Clipboard); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -3); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Frame parentKey="TutorialFrame" hidden="true">
+                <Size x="274" y="200" />
+                <Layers>
+                    <Layer level="ARTWORK">
+                        <Texture parentKey="Picture" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\TaintSolution">
+                            <TexCoords left="0.5" right="1" top="0" bottom="1" />
+                            <Size x="96" y="96" />
+                            <Anchors>
+                                <Anchor point="TOPRIGHT" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Clipboard); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -4); end end
+        </OnLoad>
+                </Scripts>
+            </Frame>
+        </Frames>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciDressingRoomTaintAlertFrameMixin");
+            self:OnLoad();
+        </OnLoad>
+            <OnHide> self:OnHide(); </OnHide>
+        </Scripts>
+    </Frame>
+    <Frame name="NarciStaticPopupOutfitIconSelect" hidden="true" parent="UIParent">
+        <Size x="280" y="44" />
+        <Frames>
+            <Button parentKey="Toggle" hidden="false">
+                <Size x="26" y="26" />
+                <Anchors>
+                    <Anchor point="CENTER" relativePoint="CENTER" />
+                </Anchors>
+                <Layers>
+                    <Layer level="ARTWORK">
+                        <Texture parentKey="Icon">
+                            <Size x="22" y="22" />
+                            <TexCoords left="0.075" right="0.925" top="0.075" bottom="0.925" />
+                            <Anchors>
+                                <Anchor point="CENTER" relativePoint="CENTER" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                    <Layer level="OVERLAY">
+                        <Texture file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\OutfitIconSelectToggle">
+                            <TexCoords left="0" right="0.5" top="0" bottom="1" />
+                            <Anchors>
+                                <Anchor point="TOPLEFT" />
+                                <Anchor point="BOTTOMRIGHT" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <HighlightTexture file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\OutfitIconSelectToggle">
+                    <TexCoords left="0.5" right="1" top="0" bottom="1" />
+                </HighlightTexture>
+            </Button>
+            <Frame parentKey="SelectionFrame" hidden="true" useParentLevel="true">
+                <Layers>
+                    <Layer level="OVERLAY">
+                        <FontString inherits="GameFontNormalSmall" justifyH="CENTER" justifyV="MIDDLE" parentKey="Label" text="MACRO_POPUP_CHOOSE_ICON">
+                            <Color r="1" g="1" b="1" a="1" />
+                            <Size x="280" />
+                            <Anchors>
+                                <Anchor point="TOP" relativePoint="TOP" x="0" y="0" />
+                            </Anchors>
+                        </FontString>
+                        <Texture parentKey="IconHighlight" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\IconSelectionHighlight" hidden="true">
+                            <Size x="24" y="24" />
+                            <TexCoords left="0" right="0.5" top="0" bottom="1" />
+                        </Texture>
+                        <Texture parentKey="IconSelection" file="Interface\AddOns\Narcissus\Art\Modules\DressingRoom\IconSelectionHighlight" hidden="true">
+                            <Size x="24" y="24" />
+                            <TexCoords left="0.5" right="1" top="0" bottom="1" />
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Anchors>
+                    <Anchor point="TOPELFT" />
+                    <Anchor point="BOTTOMRIGHT" />
+                </Anchors>
+            </Frame>
+        </Frames>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciStaticPopupOutfitIconSelectMixin");
+            self:OnLoad();
+        </OnLoad>
+            <OnHide> self:OnHide(); </OnHide>
+        </Scripts>
+    </Frame>
+</Ui>

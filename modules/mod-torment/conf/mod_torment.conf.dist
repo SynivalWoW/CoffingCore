@@ -1,0 +1,148 @@
+#
+# mod-torment configuration — standalone Ebonhold-style hardmode/torment.
+#
+# Difficulty tiers 1-5. Hardcore tiers (2+) gate on account prestige (tracked by
+# mod-loom); the top tier (HC4 = tier 5) is also prestige-gated, at
+# Loom.Hardcore.Tier5Prestige (default 10).
+#
+
+# Master toggle. Also requires Loom.Enable (mod-loom) to be on.
+Loom.Torment.Enable = 1
+
+# Highest selectable tier (1-5).
+Loom.Torment.MaxTier = 5
+
+# Prestige rank required to unlock each hardcore tier:
+#   Tier 2 = Hardcore 1, Tier 3 = Hardcore 2, Tier 4 = Hardcore 3,
+#   Tier 5 = Hardcore 4.
+# Tier 5 (Hardcore 4) is now prestige-gated via Loom.Hardcore.Tier5Prestige
+# (default 10) — the old "clear every Classic->Northrend dungeon" rule no longer
+# applies.
+#
+# AUTHORITATIVE OWNER: these Loom.Hardcore.* keys live ONLY here (mod-torment).
+# Torment.cpp reads them (g_req). They were removed from mod_loom.conf to resolve a
+# duplicate-key conflict; AzerothCore merges all module confs into one registry, so
+# LoomPrestige.cpp (mod-loom) also resolves them from this single definition.
+Loom.Hardcore.Tier2Prestige = 2
+Loom.Hardcore.Tier3Prestige = 5
+Loom.Hardcore.Tier4Prestige = 7
+Loom.Hardcore.Tier5Prestige = 10
+
+# ── Gameplay scaling ─────────────────────────────────────────────────────────
+# Per-tier multipliers (mirrors the Hardmode design table):
+#   Tier:           1      2      3      4      5
+#   kill XP:      1.00x  1.15x  1.30x  1.75x  2.00x
+#   quest XP:     1.00x  1.25x  1.50x  2.00x  2.50x
+#   gold:         1.00x  1.25x  1.50x  2.00x  2.50x
+#   damage taken: 1.00x  1.25x  1.50x  2.00x  2.75x
+
+# Scale XP gains (kill + quest) by the player's tier.
+Loom.Torment.RewardScaling = 1
+
+# Scale gold by tier. OFF by default: it multiplies ALL positive money income,
+# including vendor buyback, so enabling it can be exploited. Turn on only if your
+# economy can handle it (a loot-only money path is a future improvement).
+Loom.Torment.GoldRewards = 0
+
+# Scale the PvE damage the player TAKES by their tier (enemies hit harder). Never
+# affects PvP. Per-player, so it is shared-world-safe.
+Loom.Torment.DamageScaling = 1
+
+# Scale Rune Embers earned per kill by the killer's Torment tier (+25%..+150%).
+Loom.Torment.EmberScaling = 1
+
+# Effective creature health by tier: scale the player's OUTGOING damage to creatures
+# DOWN (1/hp) so enemies take proportionally more hits. Per-player and spawn-time-safe
+# (no shared SetMaxHealth). Health bars still show the creature's real max HP.
+Loom.Torment.CreatureScaling = 1
+
+# Bonus loot: per tier, roll the killed creature's loot table extra times into the
+# killer's bags (+1..+4 extra rolls). Improves drop rate at higher Torment.
+Loom.Torment.LootScaling = 1
+
+# Per-tier world phasing (Ebonhold-style): every Torment tier is its own phase on
+# the four continents, so players on different tiers can't see each other but
+# share the same spawns. Tier 1 = the normal world phase (mask 1); tiers 2-5 use
+# phase bits 5-8 (masks 32/64/128/256 — bits 1-4 are reserved for guild villages,
+# bits 10-31 for Tower of Souls runs). Requires the shipped world SQL
+# (mod_torment_phases_world.sql) which widens default-phase continent spawns to
+# phaseMask 481 so they exist in every tier phase. GMs, instances, battlegrounds,
+# the guild-village map and quest phase-auras are never touched; the tier phase is
+# re-asserted on login, tier change, zone change and map change.
+Loom.Torment.PhasePerTier = 1
+
+# Whether GMs (with `.gm on`) are EXEMPT from per-tier phasing.
+#   0 (default): GMs ALSO phase by tier, exactly like players. This is the AD-19
+#                fix — the previous behaviour bailed unconditionally for GMs, so a
+#                developer testing tier changes on a GM character saw the phase
+#                never change. It is safe because every continent NPC/GO is widened
+#                to phaseMask 481 (bit 0 + tier bits 5-8), so a GM in any tier phase
+#                still sees and can interact with all vendors/innkeepers/quest
+#                givers. Use a non-GM character (or `.gm off`) only if you want to
+#                see the OTHER tiers' tier-exclusive phased content.
+#   1: GMs keep the see-all phase (PHASEMASK_ANYWHERE set by `.gm on`) and never
+#      phase by tier — handy for GMs who must observe every tier at once.
+Loom.Torment.GMPhaseExempt = 0
+
+########################################################################
+# TORMENT OVERHAUL 2026-07-17 — private per-group phasing, true creature
+# level-raise, per-player contribution scaling, mixed ilvl-scaled drops.
+########################################################################
+
+# ── Private per-group phasing (area P) ──────────────────────────────────────
+# Each Torment (tier>=2) player gets their OWN world phase; a GROUP (incl. their
+# playerbots) SHARES one private bit, separate from every other player/group. This
+# replaces the old fixed per-TIER phasing. PhasePerTier above is kept as a
+# back-compat alias for PrivatePhasing.
+#   NOTE ON CAPACITY: a phaseMask is 32 bits, so this is bounded by BITS, not
+#   players (a human + bots = one group = one bit). The default pool 5-9 = bits 5-8
+#   for private runs + bit 9 as a shared overflow lane = 4 concurrent private group
+#   phases, and does NOT touch mod-tower-of-souls (bits 10-31). Raising PhasePoolLastBit
+#   above 9 REQUIRES editing TowerOfSouls.cpp TOS_PHASE_FIRST_BIT up to
+#   (PhasePoolLastBit+1) or the two systems collide on map 530.
+Loom.Torment.PrivatePhasing = 1
+Loom.Torment.PhasePoolFirstBit = 5
+Loom.Torment.PhasePoolLastBit = 9
+# If 1, tier-1 (Normal) players ALSO get a private phase (fully instanced world).
+Loom.Torment.PhaseNormalTier = 0
+# On pool exhaustion: 1 = overflow groups share one degraded bit; 0 = fall back to normal.
+Loom.Torment.PhaseOverflowShared = 1
+
+# ── Creature level-raise (area L) ───────────────────────────────────────────
+# When a Torment player/group engages an open-world continent creature, raise it to
+# the group's highest level with real recomputed stats (so old-world content scales
+# to you). Does not persist across respawn. Bosses/pets/critters/vehicles are skipped.
+Loom.Torment.LevelRaise = 1
+
+# ── Per-player contribution scaling (area S) ────────────────────────────────
+# Lets a low-level group member fight a level-raised creature effectively: their
+# outgoing damage scales UP and incoming DOWN by the level gap. Composes with the
+# tier's damage-taken multiplier. (The old 1/hp outgoing shrink is retired — the real
+# level raise now provides creature durability.)
+Loom.Torment.ContributionScaling = 1
+# Opt-in: also scale healing so a low healer can keep a high member up (default off).
+Loom.Torment.ContributionHealScaling = 0
+# Max outgoing boost for a low member; min incoming fraction (safety-critical knob).
+Loom.Torment.ContribOutCap = 4.0
+Loom.Torment.ContribInFloor = 0.20
+
+# ── Mixed open-world drops (area D) ─────────────────────────────────────────
+# On a mob kill, a tier-scaled chance to drop a Rare/Epic from a mixed pool of real
+# dungeon/raid boss loot + vendor + crafted gear. Low-ilvl drops get a forged-tier
+# stat package sized to your average equipped item level.
+Loom.Torment.OpenWorldDrops.Enable = 1
+# effective drop chance = BaseChance * tier, capped at MaxChance (percent).
+Loom.Torment.OpenWorldDrops.BaseChance = 1.0
+Loom.Torment.OpenWorldDrops.MaxChance = 8.0
+# chance the drop is Epic vs Rare = EpicChance * tier (percent).
+Loom.Torment.OpenWorldDrops.EpicChance = 6
+# pool sources
+Loom.Torment.OpenWorldDrops.IncludeBossLoot = 1
+Loom.Torment.OpenWorldDrops.IncludeVendor = 1
+Loom.Torment.OpenWorldDrops.IncludeCrafted = 1
+# forged tier stamped on the drop; 0 = derive from torment tier (tier-1, clamped 1..8).
+Loom.Torment.OpenWorldDrops.ForgedTier = 0
+# items with RequiredLevel >= this are endgame and never upscaled.
+Loom.Torment.OpenWorldDrops.EndgameReqLevel = 80
+# clamp the target item level for the forged-tier stat package (RandPropPoints ceiling).
+Loom.Torment.OpenWorldDrops.MaxScaleItemLevel = 284

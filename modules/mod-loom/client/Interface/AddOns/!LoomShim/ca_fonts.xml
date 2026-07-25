@@ -1,0 +1,45 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- !LoomShim/ca_fonts.xml
+         Ascension's SharedXML/CustomFontStyles.xml defines the GameFont*Outline* font family
+         (rooted in SystemFont_Outline_* fonts that DO NOT exist on stock CoffingQuest.exe).
+         That file is not loaded here, so `inherits="GameFontHighlightOutline"` in the CA
+         currency / class-button / enchant templates resolved to NOTHING at XML parse time ->
+         the FontString got no font -> RefreshCurrencies' CurrencyName:SetText threw
+         "Font not set" (CharacterAdvancement.lua:1211 / :1198), aborting
+         Refresh -> FullUpdate so the node grid never populated.
+         The `_G[outline]=_G[base]` aliases in ca_gaps.lua / ca_stubs.lua / ca_enchant_closure.lua
+         CANNOT fix this: XML `inherits=` is resolved against the client font-object registry at
+         parse time, not by reading _G. Register REAL font objects here (faithful to
+         CustomFontStyles.xml's design), rooted in the guaranteed-stock non-outline bases the
+         shim already trusts (same base mapping ca_gaps uses). MUST load before fw_templates.xml
+         and before the Ascension_CharacterAdvancement addon is LoadAddOn'd. -->
+    <Font name="GameFontNormalOutline"         inherits="GameFontNormal"         virtual="true"/>
+    <Font name="GameFontHighlightOutline"      inherits="GameFontHighlight"      virtual="true"/>
+    <Font name="GameFontNormalOutlineSmall"    inherits="GameFontNormalSmall"    virtual="true"/>
+    <Font name="GameFontHighlightOutlineSmall" inherits="GameFontHighlightSmall" virtual="true"/>
+    <Font name="GameFontNormalOutlineTiny"     inherits="GameFontNormalSmall"    virtual="true"/>
+    <Font name="GameFontHighlightOutlineTiny"  inherits="GameFontHighlightSmall" virtual="true"/>
+    <Font name="GameFontNormalOutlineLarge"    inherits="GameFontNormalLarge"    virtual="true"/>
+    <Font name="GameFontHighlightOutlineLarge" inherits="GameFontHighlightLarge" virtual="true"/>
+    <Font name="GameFontDisableOutline"        inherits="GameFontDisable"        virtual="true"/>
+    <Font name="GameFontDisableOutlineSmall"   inherits="GameFontDisableSmall"   virtual="true"/>
+    <Font name="GameFontNormalSmallOutline"    inherits="GameFontNormalSmall"    virtual="true"/>
+    <Font name="GameFontHighlightSmallOutline" inherits="GameFontHighlightSmall" virtual="true"/>
+
+    <!-- The "Medium" and "*Small2" families are ALSO Cataclysm+ additions absent on stock 3.3.5.
+         ca_stubs.lua only _G-aliases them (which, exactly like the outline fonts above, does NOT
+         satisfy XML inherits=). They are inherited in the CA render path — currency Total
+         (CharacterAdvancement.xml:200/258), node Title/GateText (CharacterAdvancementTemplates.xml:98/242),
+         spec-preset button text (:629) — so without a real <Font> here, fixing the outline currency
+         name would just move "Font not set" onto the Total, and gated nodes' GateText would throw
+         during grid populate. Base mapping mirrors ca_stubs' alias table. -->
+    <Font name="GameFontHighlightMedium"       inherits="GameFontHighlight"      virtual="true"/>
+    <Font name="GameFontNormalMedium"          inherits="GameFontNormal"         virtual="true"/>
+    <Font name="GameFontDisableMedium"         inherits="GameFontDisable"        virtual="true"/>
+    <Font name="GameFontNormalSmall2"          inherits="GameFontNormalSmall"    virtual="true"/>
+    <Font name="GameFontHighlightSmall2"       inherits="GameFontHighlightSmall" virtual="true"/>
+    <Font name="GameFontDisableSmall2"         inherits="GameFontDisableSmall"   virtual="true"/>
+    <!-- SystemFont_Shadow_Large2 (Cata+; CharacterAdvancementBrowser.xml:162) — ca_stubs only _G-aliases
+         it; root in a guaranteed-stock GameFont base (ca_stubs documents it "falls through to GameFontNormalLarge"). -->
+    <Font name="SystemFont_Shadow_Large2"      inherits="GameFontNormalLarge"    virtual="true"/>
+</Ui>

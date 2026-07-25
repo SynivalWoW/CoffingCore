@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: CoffingQuest |cff66ccffVigil HUD|r
+## Notes: Compact in-run mini-HUD for The Last Vigil (auto-shows during a run).
+## Author: CoffingQuest
+## Version: 1.0
+## SavedVariables: CoffingQuest_VigilHUD_DB
+
+CoffingQuest_VigilHUD.lua

@@ -1,0 +1,264 @@
+#
+# mod-loom-loot — CoffingQuest
+# Phase 1: automation (loot/skin/gather/sell) + on-acquire affix rolls.
+# Copy to your configs directory as mod_loom_loot.conf (the .dist is the default
+# template; AzerothCore reads overrides from the non-.dist file).
+#
+
+[worldserver]
+
+########################################################################
+# MASTER
+########################################################################
+#    LoomLoot.Enable
+#        Master switch for the entire module.
+#        Default: 1
+LoomLoot.Enable = 1
+
+########################################################################
+# AUTO-LOOT
+########################################################################
+#    LoomLoot.AutoLoot.Enable
+#        Auto-collect items + gold from creatures the player kills.
+#        Default: 1
+LoomLoot.AutoLoot.Enable = 1
+
+#    LoomLoot.AutoLoot.SoloOnly
+#        When 1, auto-loot is skipped while grouped under need/greed, group, or
+#        master loot (those are left to the core's roll system). Free-for-all and
+#        round-robin groups still auto-loot. When 0, auto-loot always fires if the
+#        player has loot rights.
+#        Default: 1
+LoomLoot.AutoLoot.SoloOnly = 1
+
+########################################################################
+# AUTO-SKIN
+########################################################################
+#    LoomLoot.AutoSkin.Enable
+#        Auto-skin skinnable corpses the player kills.
+#        Default: 1
+LoomLoot.AutoSkin.Enable = 1
+
+#    LoomLoot.AutoSkin.RequireSkill
+#        When 1, the player must have sufficient skinning skill (the Skinner's
+#        Edge aura, spell 60011, always bypasses this). When 0, skin regardless.
+#        Default: 1
+LoomLoot.AutoSkin.RequireSkill = 1
+
+#    LoomLoot.AutoSkin.Despawn
+#        Despawn the corpse once auto-skinned so it can't be skinned again.
+#        Default: 1
+LoomLoot.AutoSkin.Despawn = 1
+
+########################################################################
+# AUTO-GATHER
+########################################################################
+#    LoomLoot.AutoGather.Enable
+#        Auto-harvest nearby herbalism and mining nodes.
+#        Default: 1
+LoomLoot.AutoGather.Enable = 1
+
+#    LoomLoot.AutoGather.Radius
+#        Search radius (yards) for gather nodes.
+#        Default: 30.0
+LoomLoot.AutoGather.Radius = 30.0
+
+#    LoomLoot.AutoGather.IntervalMs
+#        How often (ms) each player scans for nodes.
+#        Default: 1000
+LoomLoot.AutoGather.IntervalMs = 1000
+
+#    LoomLoot.AutoGather.RequireSkill
+#        When 1, require the matching gather skill at the node's required level
+#        (Botanist's Insight, spell 60010, bypasses the herbalism check). When 0,
+#        gather regardless of skill.
+#        Default: 1
+LoomLoot.AutoGather.RequireSkill = 1
+
+########################################################################
+# AUTO-SELL
+########################################################################
+#    LoomLoot.AutoSell.Enable
+#        Auto-sell Poor items and (optionally) non-protected Common items.
+#        Default: 1
+LoomLoot.AutoSell.Enable = 1
+
+#    LoomLoot.AutoSell.RequireVendor
+#        When 1, auto-sell only fires while a vendor is within VendorRange.
+#        When 0, items are sold from anywhere (the "sell-anywhere" mode).
+#        Default: 0
+LoomLoot.AutoSell.RequireVendor = 0
+
+#    LoomLoot.AutoSell.VendorRange
+#        Vendor proximity (yards) used when RequireVendor = 1.
+#        Default: 10.0
+LoomLoot.AutoSell.VendorRange = 10.0
+
+#    LoomLoot.AutoSell.CombatDelaySeconds
+#        DEPRECATED / NO-OP. Auto-sell now reports each sale immediately as items
+#        are sold (no out-of-combat delay). Retained only to avoid breaking
+#        existing config files; the value is ignored.
+#        Default: 0
+LoomLoot.AutoSell.CombatDelaySeconds = 0
+
+#    LoomLoot.AutoSell.SellWhites
+#        Also sell Common (white) items. Trade Goods (crafting materials) are
+#        ALWAYS protected regardless of this setting.
+#        Default: 1
+LoomLoot.AutoSell.SellWhites = 1
+
+#    LoomLoot.AutoSell.Summary
+#        Print a "sold N items for X" summary to chat after a sell pass.
+#        Default: 1
+LoomLoot.AutoSell.Summary = 1
+
+########################################################################
+# AFFIXES (on-acquire stat/armor rolls)
+########################################################################
+#    LoomLoot.Affixes.Enable
+#        Master switch for affix rolling and application.
+#        Default: 1
+LoomLoot.Affixes.Enable = 1
+
+#    LoomLoot.Affixes.ReconcileMs
+#        How often (ms) each player's equipped affixed items are reconciled
+#        (apply on equip / remove on unequip).
+#        Default: 1000
+LoomLoot.Affixes.ReconcileMs = 1000
+
+#    LoomLoot.Affixes.MaxStackPct
+#        Hard cap on the total percent a single player can receive from affixes
+#        (overflow guard). Applied separately to armor and to stats.
+#        Default: 100.0
+LoomLoot.Affixes.MaxStackPct = 100.0
+
+# --- Open-world rolls (Uncommon quality and above) ---
+#    LoomLoot.Affixes.OpenWorld.Chance
+#        Percent chance a qualifying open-world drop is boosted.
+#        Default: 15.0
+LoomLoot.Affixes.OpenWorld.Chance = 15.0
+
+#    LoomLoot.Affixes.OpenWorld.LowPct / HighPct
+#        The two boost tiers (percent to armor and stats).
+#        Default: 25.0 / 50.0
+LoomLoot.Affixes.OpenWorld.LowPct = 25.0
+LoomLoot.Affixes.OpenWorld.HighPct = 50.0
+
+#    LoomLoot.Affixes.OpenWorld.HighRollChance
+#        Of boosted open-world drops, the percent that hit the High tier.
+#        Default: 25.0
+LoomLoot.Affixes.OpenWorld.HighRollChance = 25.0
+
+# --- Boss rolls (Rare quality and above, dungeon/raid bosses) ---
+#    LoomLoot.Affixes.Boss.Chance
+#        Percent chance a qualifying boss drop is boosted.
+#        Default: 35.0
+LoomLoot.Affixes.Boss.Chance = 35.0
+
+#    LoomLoot.Affixes.Boss.Pct
+#        Boost magnitude (percent to armor and stats) for boss drops.
+#        Default: 50.0
+LoomLoot.Affixes.Boss.Pct = 50.0
+
+########################################################################
+# AFFIX ROLL (live system — keys actually read by the drop roll path)
+#
+# NOTE: the LoomLoot.Affixes.* block above configures the legacy/parallel
+# affix tuner. The keys below are the ones the ACTIVE per-drop affix roll
+# reads (g_LoomConfig). Rarity governs how many affixes an item rolls at
+# once; the highest tiers carry up to 3. All defaults are baked into the
+# binary, so the module works with or without these lines.
+########################################################################
+#    LoomLoot.AffixesEnable
+#        Master switch for the per-drop affix roll + stat application.
+#        Default: 1
+LoomLoot.AffixesEnable = 1
+
+#    LoomLoot.AffixCount.<ForgedTier>
+#        Number of simultaneous affixes rolled on a drop of that forged tier.
+#        Affixes are drawn from the merged prefix+suffix pool without
+#        repeating a stat type. Defaults: 0 / 1 / 1 / 2 / 2 / 3 / 4 / 4 / 5.
+LoomLoot.AffixCount.Normal = 0
+LoomLoot.AffixCount.Titanforged = 1
+LoomLoot.AffixCount.Lightforged = 1
+LoomLoot.AffixCount.Warforged = 2
+LoomLoot.AffixCount.Doomforged = 2
+LoomLoot.AffixCount.Loomforged = 3
+LoomLoot.AffixCount.Synforged = 4
+LoomLoot.AffixCount.Ramforged = 4
+LoomLoot.AffixCount.Sylestrial = 5
+
+#    LoomLoot.TierMult.<ForgedTier>
+#        Item STAT scaling multiplier per forged tier (NOT the deferred
+#        attunement-XP %). Defaults: 1.00 / 1.10 / 1.20 / 1.32 / 1.45 / 1.60 /
+#        1.78 / 2.00 / 2.30.
+LoomLoot.TierMult.Normal = 1.00
+LoomLoot.TierMult.Titanforged = 1.035
+LoomLoot.TierMult.Lightforged = 1.07
+LoomLoot.TierMult.Warforged = 1.112
+LoomLoot.TierMult.Doomforged = 1.158
+LoomLoot.TierMult.Loomforged = 1.21
+LoomLoot.TierMult.Synforged = 1.273
+LoomLoot.TierMult.Ramforged = 1.35
+LoomLoot.TierMult.Sylestrial = 1.455
+
+#    LoomLoot.TierChance.<ForgedTier>
+#        Relative drop weight per forged tier (integer; not a percentage).
+#        Defaults: 50 / 22 / 14 / 8 / 4 / 2 / 1 / 1 / 1.
+LoomLoot.TierChance.Normal = 50
+LoomLoot.TierChance.Titanforged = 22
+LoomLoot.TierChance.Lightforged = 14
+LoomLoot.TierChance.Warforged = 8
+LoomLoot.TierChance.Doomforged = 4
+LoomLoot.TierChance.Loomforged = 2
+LoomLoot.TierChance.Synforged = 1
+LoomLoot.TierChance.Ramforged = 1
+LoomLoot.TierChance.Sylestrial = 1
+
+#    LoomLoot.AnnounceRamforged / LoomLoot.AnnounceSylestrial
+#        Server-wide broadcast when a player obtains an item of the top two
+#        forged tiers (Ramforged / Sylestrial). Default: 1 / 1.
+LoomLoot.AnnounceRamforged = 1
+LoomLoot.AnnounceSylestrial = 1
+
+########################################################################
+# CRAFTING AUTO-AFFIX
+########################################################################
+#    LoomLoot.Affixes.CraftAutoApply
+#        When a player CRAFTS profession armor or a bag (Leatherworking,
+#        Tailoring, Blacksmithing, Engineering, Jewelcrafting, Inscription),
+#        auto-apply N affixes scaled by the crafter's CURRENT skill in that
+#        profession's SkillLine at craft time:
+#            N = min(5, floor(skill / 75))
+#            skill 1-74   -> 0   75-149  -> 1   150-224 -> 2
+#                  225-299 -> 3  300-374 -> 4   375-450 -> 5
+#        Only items of Class Armor(4) or Container(1, bags) are affixed;
+#        weapons, trade goods, consumables, etc. are skipped. The item is
+#        stamped to the lowest forged tier whose affix cap (AffixCount.<Tier>
+#        above) admits N affixes, so the per-tier cap still governs the true
+#        maximum. Sylestrial caps 5, so max-skill (375+) crafts reach 5; the
+#        Synforged/Ramforged tiers cap 4 for the 300-374 band.
+#        Requires LoomLoot.AffixesEnable.
+#        Default: 1
+LoomLoot.Affixes.CraftAutoApply = 1
+
+########################################################################
+# AFFIX RANK UPGRADE  (B2 — effect affixes: Double Shot / Spell Effectiveness)
+########################################################################
+#    Effect affixes carry a per-instance rank 1..8 (strength = max_pct/8 * rank,
+#    starting rank = the item's forged tier). A player raises one affix's rank on
+#    one item from the Affix Collection panel, paying GOLD + Emblems of Frost.
+#
+#    Base cost to reach a TARGET rank (before the multipliers below):
+#        ->2  50g  1 emblem     ->3 100g  2     ->4 200g  3     ->5 350g  5
+#        ->6 600g  8            ->7 1000g 12     ->8 1750g 18
+#    (full 1->8 = 4050g + 49 emblems, PER affix PER item.)
+#
+#    LoomLoot.Affix.Upgrade.Enable        1 = allow rank upgrades, 0 = disable.  Default 1
+#    LoomLoot.Affix.Upgrade.EmblemItemId  currency item id.  Default 49426 (Emblem of Frost)
+#    LoomLoot.Affix.Upgrade.GoldMultiplier    scales the GOLD curve only.  Default 1.0
+#    LoomLoot.Affix.Upgrade.EmblemMultiplier  scales the EMBLEM curve only.  Default 1.0
+LoomLoot.Affix.Upgrade.Enable = 1
+LoomLoot.Affix.Upgrade.EmblemItemId = 49426
+LoomLoot.Affix.Upgrade.GoldMultiplier = 1.0
+LoomLoot.Affix.Upgrade.EmblemMultiplier = 1.0

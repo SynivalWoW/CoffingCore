@@ -1,0 +1,66 @@
+-- CoffingQuest — mod-ascendance
+-- player_shapeshift_model entries for the Ascendant Form (Form 114).
+--
+-- The Ascendant is an elemental-fusion humanoid: one display per race, so
+-- the form reads correctly for every race that can be a Shaman.  Because
+-- CoffingQuest runs ARAC (all-races-all-classes), all player races are
+-- covered.  GenderID 2 = GENDER_NONE applies the same model to both
+-- genders (swap to per-gender rows later if gendered art is authored).
+--
+-- ModelID values are placeholder CreatureDisplayInfo IDs in the reserved
+-- 80010-80021 block (distinct from the Windsaber 80000-80004 block).
+-- Replace each with the real Ascendant CreatureDisplayInfo id once the
+-- models are imported; the ShapeshiftID/RaceID/GenderID keys stay fixed.
+--
+-- Run against `acore_world`.
+
+-- ============================================================================
+-- Clean up any previous entries for the Ascendant form
+-- ============================================================================
+--
+-- ============================================================================
+-- NEUTRALIZED 2026-07-02 (while moving into data/sql/db-world/base for the
+-- auto-updater) -- DO NOT RE-ENABLE THE PER-RACE INSERTS.
+-- ============================================================================
+-- The ACTIVE 4th-tree forms take their models from SpellShapeshiftForm.dbc
+-- (packed in patch-t.mpq). For that DBC fallback to win,
+-- `player_shapeshift_model` must have NO rows for ShapeshiftID 103-115 --
+-- which mod-loom's mod_loom_fixes_world.sql guarantees (it DELETEs 103-115).
+-- The per-race INSERTs below used PLACEHOLDER ModelIDs that do not resolve to
+-- real CreatureDisplayInfo rows; re-applying them would (a) fight
+-- mod_loom_fixes_world.sql and (b) show broken/invisible form models.
+-- Same treatment as the mod-arrakoa / mod-gronnwalker files (2026-06-13).
+-- The clean-up DELETE below is kept (idempotent); the INSERTs are commented
+-- out for reference only.
+-- ============================================================================
+DELETE FROM `player_shapeshift_model` WHERE `ShapeshiftID` = 114;
+
+-- ============================================================================
+-- One Ascendant display per race (CustomizationID 0 = appearance-agnostic,
+-- GenderID 2 = both genders).
+--   Race  1 Human          -> 80010
+--   Race  2 Orc            -> 80011
+--   Race  3 Dwarf          -> 80012
+--   Race  4 Night Elf      -> 80013
+--   Race  5 Undead         -> 80014
+--   Race  6 Tauren         -> 80015
+--   Race  7 Gnome          -> 80016
+--   Race  8 Troll          -> 80017
+--   Race 10 Blood Elf      -> 80018
+--   Race 11 Draenei        -> 80019
+--   Race  9 Goblin         -> 80020
+--   Race 12 Dark Iron/etc. -> 80021 (custom-race fallback)
+-- ============================================================================
+-- INSERT INTO `player_shapeshift_model` (`ShapeshiftID`, `RaceID`, `CustomizationID`, `GenderID`, `ModelID`) VALUES
+-- (114,  1, 0, 2, 80010),   -- Human    -> Ascendant
+-- (114,  2, 0, 2, 80011),   -- Orc      -> Ascendant
+-- (114,  3, 0, 2, 80012),   -- Dwarf    -> Ascendant
+-- (114,  4, 0, 2, 80013),   -- Night Elf-> Ascendant
+-- (114,  5, 0, 2, 80014),   -- Undead   -> Ascendant
+-- (114,  6, 0, 2, 80015),   -- Tauren   -> Ascendant
+-- (114,  7, 0, 2, 80016),   -- Gnome    -> Ascendant
+-- (114,  8, 0, 2, 80017),   -- Troll    -> Ascendant
+-- (114,  9, 0, 2, 80020),   -- Goblin   -> Ascendant
+-- (114, 10, 0, 2, 80018),   -- Blood Elf-> Ascendant
+-- (114, 11, 0, 2, 80019),   -- Draenei  -> Ascendant
+-- (114, 12, 0, 2, 80021);   -- Custom   -> Ascendant (fallback)

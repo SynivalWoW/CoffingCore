@@ -1,0 +1,18 @@
+-- mod_loom_vigil_wave_cache_world.sql
+-- System: manastorm-to-lastvigil (applied 2026-06-21).
+--
+-- NO new SQL required. The Vigil per-wave cache REUSES the existing Manastorm
+-- cache driver tables + Reliquary/clone items already in the DB:
+--   C:\azc\modules\mod-loom\data\sql\db-world\base\mod_loom_manastorm_cache_world.sql
+--     mod_loom_manastorm_cache_band   (Band 5 / Lv80 = the only wired pool)
+--     mod_loom_manastorm_cache_loot   (archetype-tagged clone pool A1..A11)
+--     item_template 4000990-4000993   (archetype Reliquary containers)
+--     item_template 4000000-4000830   (the Shadowmourne-tier clone gear)
+-- These remain in db-world/base (loaded by mod-loom) and are read read-only by
+-- mod-loom-vigil at runtime. Since both modules share one DB, no duplication and
+-- no cross-module SQL move is needed. (If you later want the Vigil to OWN these
+-- tables independently of Manastorm, copy that .sql into mod-loom-vigil/data/sql
+-- with a UNIQUE filename -- but that is optional and not required for this change.)
+--
+-- This file is intentionally a no-op documentation placeholder so the change has a
+-- uniquely-named SQL audit trail in the module's base/ directory.

@@ -1,0 +1,5 @@
+## Interface: 30300
+## Title: CoffingQuest Mounts
+## Notes: Unlocked Mounts panel — a grid of your known mounts (click to summon) + a GM-only Grant All Mounts button. Embeds in the Loom Hub.
+## OptionalDeps: LoomHub, !LoomShim
+CoffingQuest_Mounts.lua

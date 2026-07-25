@@ -1,0 +1,24 @@
+-- ============================================================================
+-- mod_loom_zz_retire_mystic_enchant_vendor_world.sql   (acore_world)   NO C++.
+-- ----------------------------------------------------------------------------
+-- RETIRE the Mystic Enchants CRAFTING/SOCKET economy. The CoA-style learn-on-use
+-- tomes replace it, so the crafting currencies / retired scroll must no longer be
+-- vended. This stops any NPC from selling:
+--   97887  Mystic Catalyst  (crafting currency)
+--   97888  Mystic Essence   (crafting currency)
+--   97884  retired scroll
+--
+-- Scope: this ONLY removes npc_vendor offerings. It does NOT drop the item_template
+-- rows, the mod_loom_mystic_enchants* catalog tables, or mystic_enchant_tiers — the
+-- ME system is config-gated off via Loom.Enchants.Enable=0 with a rollback window
+-- intact. The shared LoomEchoEffects dispatcher (mod_loom_echo_effects + the 97
+-- tome'd procs) is a SEPARATE system and is intentionally untouched here.
+--
+-- Idempotent: a guarded DELETE keyed on the vended item id. Safe to re-run; a no-op
+-- if no vendor ever offered these (the module ships no such npc_vendor INSERT — any
+-- offering only exists in a live DB, so this also cleans previously-applied data).
+-- The 'zz_' name sorts this AFTER every mod_loom_mystic_enchant* INSERT so the
+-- removal always wins regardless of load order.
+-- ============================================================================
+
+DELETE FROM `npc_vendor` WHERE `item` IN (97887, 97888, 97884);

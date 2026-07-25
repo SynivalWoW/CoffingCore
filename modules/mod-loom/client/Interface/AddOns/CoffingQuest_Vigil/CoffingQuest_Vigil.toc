@@ -1,0 +1,5 @@
+## Interface: 30300
+## Title: CoffingQuest Last Vigil
+## Notes: The Last Vigil panel — endless co-op wave defense (enter/leave, best wave, rewards).
+## OptionalDeps: LoomHub
+CoffingQuest_Vigil.lua

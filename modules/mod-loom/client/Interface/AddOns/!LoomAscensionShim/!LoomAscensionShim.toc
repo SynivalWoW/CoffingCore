@@ -1,0 +1,19 @@
+## Interface: 30300
+## Title: |cffb98cffLoom|r Compatibility Shim
+## Notes: Emulates custom-client C_* / Enum APIs on a stock 3.3.5 client so
+##  the bundled CoffingQuest UIs load.
+## Author: CoffingQuest
+## LoadOnDemand: 0
+
+shim.lua
+compat.lua
+net.lua
+collections.lua
+advancement.lua
+enchants.lua
+manastorm.lua
+mythicplus.lua
+wildcard.lua
+buildcreator.lua
+challenges.lua
+extras.lua

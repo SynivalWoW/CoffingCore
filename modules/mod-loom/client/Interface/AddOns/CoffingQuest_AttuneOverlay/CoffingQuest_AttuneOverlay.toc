@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: |cffc94aFFLoom|r Attune Overlay
+## Notes: Synastria-style per-item attunement progress bars on bag/bank/character item icons.
+## Author: CoffingQuest
+## Dependencies: !LoomShim
+## OptionalDeps: CoffingQuest_Attunement
+
+CoffingQuest_AttuneOverlay.lua

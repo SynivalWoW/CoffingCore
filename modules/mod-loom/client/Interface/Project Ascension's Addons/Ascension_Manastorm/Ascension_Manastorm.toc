@@ -1,0 +1,11 @@
+﻿## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFRealm Queue|r
+## Notes: Queue UI for Ser Coffington's Realm
+## Author: Ascension Team
+## LoadOnDemand: 1
+## Version: 1.0.0
+
+ManastormLoadout.xml
+ManastormQueue.xml
+ManastormLoadoutFlyout.xml
+Manastorm.xml

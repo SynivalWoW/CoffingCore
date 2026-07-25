@@ -1,0 +1,2079 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="Main.lua" />
+    <DressUpModel name="ModelPieceTemplate" virtual="true">
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture setAllPoints="true" parentKey="Color">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" relativePoint="TOPLEFT" x="0" y="0" />
+                        <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" x="0" y="0" />
+                    </Anchors>
+                    <Color r="1" g="0" b="0" a="0" />
+                </Texture>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            do local __t = (((self and self:GetParent()) and (self and self:GetParent()):GetParent()) and ((self and self:GetParent()) and (self and self:GetParent()):GetParent()).FigureModelReference); if __t then self:SetPoint("TOPLEFT", __t, "TOPLEFT", -2, 14); end end
+            do local __t = (((self and self:GetParent()) and (self and self:GetParent()):GetParent()) and ((self and self:GetParent()) and (self and self:GetParent()):GetParent()).FigureModelReference); if __t then self:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", -2, 14); end end
+            self:SetUnit("player");
+				local frame = self:GetParent():GetParent();
+				if not frame.Pieces then
+					frame.Pieces = {};
+				end
+				tinsert(frame.Pieces, self);
+        </OnLoad>
+        </Scripts>
+    </DressUpModel>
+    <Button name="NarciWidgetButtonTemplate" virtual="true">
+        <Anchors>
+            <Anchor point="CENTER" x="0" y="0" />
+        </Anchors>
+        <Layers>
+            <Layer level="OVERLAY" textureSubLevel="6">
+                <FontString inherits="NarciFontMedium12" justifyH="LEFT" justifyV="MIDDLE" parentKey="Label" text="Token">
+                    <Size x="0" y="0" />
+                    <Anchors>
+                        <Anchor point="LEFT" relativePoint="LEFT" x="10" y="0" />
+                    </Anchors>
+                </FontString>
+            </Layer>
+            <Layer level="OVERLAY" textureSubLevel="3">
+                <Texture setAllPoints="true" parentKey="Color" hidden="true">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="0" y="0" />
+                        <Anchor point="BOTTOMRIGHT" x="0" y="0" />
+                    </Anchors>
+                    <Color r="1" g="1" b="1" a="0.6" />
+                    <Anchors>
+                        <Anchor point="CENTER" x="0" y="0" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="OVERLAY" textureSubLevel="1">
+                <Texture setAllPoints="true" parentKey="Background" hidden="false">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="0" y="0" />
+                        <Anchor point="BOTTOMRIGHT" x="0" y="0" />
+                    </Anchors>
+                    <Color r="0" g="0" b="0" a="0.9" />
+                    <Anchors>
+                        <Anchor point="CENTER" x="0" y="0" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Frame inherits="NarciClickFeedbackTemplate" />
+        </Frames>
+        <Scripts>
+            <OnEnter>
+				self.Color:Show();
+			</OnEnter>
+            <OnLeave>
+				self.Color:Hide();
+			</OnLeave>
+        </Scripts>
+    </Button>
+    <Button name="NarciRuneSlotTemplate" parentKey="RuneSlot" useParentLevel="true" hidden="true" virtual="true">
+        <Scripts>
+            <OnEnter function="Narci_RuneButton_OnEnter" />
+            <OnLeave>
+				Narci:HideButtonTooltip();
+			</OnLeave>
+        </Scripts>
+    </Button>
+    <Button name="NarciRuneSlotLeftTemplate" inherits="NarciRuneSlotTemplate" virtual="true">
+        <Size x="30" y="30" />
+        <HitRectInsets>
+            <AbsInset left="6" right="8" top="-4" bottom="-4" />
+        </HitRectInsets>
+        <Layers>
+            <Layer level="OVERLAY" textureSubLevel="4">
+                <FontString inherits="NarciRuneFont" parentKey="RuneLetter" Alpha="1" hidden="true" justifyH="CENTER">
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" x="0" y="0" />
+                    </Anchors>
+                    <Shadow>
+                        <Offset>
+                            <AbsDimension x="-0.8" y="-0.6" />
+                        </Offset>
+                        <Color a="1" r="0.8" g="0.8" b="0.8" />
+                    </Shadow>
+                </FontString>
+            </Layer>
+        </Layers>
+    </Button>
+    <Button name="NarciRuneSlotRightTemplate" inherits="NarciRuneSlotTemplate" virtual="true">
+        <Size x="30" y="30" />
+        <HitRectInsets>
+            <AbsInset left="8" right="6" top="-4" bottom="-4" />
+        </HitRectInsets>
+        <Layers>
+            <Layer level="OVERLAY" textureSubLevel="4">
+                <FontString inherits="NarciRuneFont" parentKey="RuneLetter" Alpha="1" hidden="true" justifyH="CENTER">
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" x="2" y="0" />
+                    </Anchors>
+                    <Shadow>
+                        <Offset>
+                            <AbsDimension x="0.8" y="-0.6" />
+                        </Offset>
+                        <Color a="1" r="0.8" g="0.8" b="0.8" />
+                    </Shadow>
+                </FontString>
+            </Layer>
+        </Layers>
+    </Button>
+    <Button name="NarciSlotButtonTemplate" registerForClicks="LeftButtonUp, RightButtonDown, RightButtonUp" virtual="true" frameLevel="6" inherits="SecureActionButtonTemplate">
+        <Size>
+            <AbsDimension x="70" y="72" />
+        </Size>
+        <HitRectInsets>
+            <AbsInset left="12" right="12" top="12" bottom="12" />
+        </HitRectInsets>
+        <Layers>
+            <Layer level="ARTWORK" textureSubLevel="2">
+                <Texture parentKey="Icon">
+                    <Size x="50" y="50" />
+                    <Anchors>
+                        <Anchor point="CENTER" />
+                    </Anchors>
+                    <Animations>
+                        <AnimationGroup parentKey="anim">
+                            <Alpha startDelay="0.1" fromAlpha="1" toAlpha="0" duration="0.2" order="1" />
+                            <Scripts>
+                                <OnPlay>
+									local overlay = self:GetParent():GetParent().IconOverlay;
+									overlay:SetDesaturated(self:GetParent():IsDesaturated());
+									overlay:Show();
+									overlay:SetAlpha(1);
+								</OnPlay>
+                                <OnFinished>
+									local tex = self:GetParent();
+									local overlay = tex:GetParent().IconOverlay;
+									tex:SetAlpha(0)
+									tex:SetTexture(overlay:GetTexture());
+									tex:SetAlpha(1)
+									overlay:SetAlpha(0);
+									overlay:Hide();
+								</OnFinished>
+                            </Scripts>
+                        </AnimationGroup>
+                    </Animations>
+                </Texture>
+            </Layer>
+            <Layer level="ARTWORK" textureSubLevel="1">
+                <Texture parentKey="IconOverlay" Alpha="0" hidden="true">
+					</Texture>
+            </Layer>
+            <Layer level="OVERLAY" textureSubLevel="2">
+                <Texture parentKey="Border">
+                    <Size x="128" y="128" />
+                    <Anchors>
+                        <Anchor point="CENTER" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="OVERLAY">
+                <Texture parentKey="IconMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE" hidden="true">
+                    <Size>
+                        <AbsDimension x="64" y="64" />
+                    </Size>
+                    <Anchors>
+                        <Anchor point="CENTER" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="OVERLAY" textureSubLevel="1">
+                <Texture parentKey="Highlight" hidden="true" file="Interface\AddOns\Narcissus\Art\Widgets\ItemLevel\GenericHighlight" alphaMode="ADD" Alpha="0">
+                    <Size x="52" y="52" />
+                    <Anchors>
+                        <Anchor point="CENTER" x="0" y="-1" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Frame parentKey="ItemLevelCenter" hidden="true">
+                <Layers>
+                    <Layer level="OVERLAY" textureSubLevel="3">
+                        <FontString parentKey="ItemLevel" inherits="NarciFontNormal10White" justifyH="CENTER" justifyV="MIDDLE" text="">
+                            <Size x="0" y="0" />
+                        </FontString>
+                    </Layer>
+                    <Layer level="BORDER" textureSubLevel="1">
+                        <Texture setAllPoints="true" parentKey="GradientBackgroundCenterLeft">
+                            <Size x="16" y="14" />
+                            <Color r="0" g="0" b="0" a="1" />
+                            <Gradient orientation="HORIZONTAL">
+                                <MinColor a="0" r="0" g="0" b="0" />
+                                <MaxColor a="0.8" r="0" g="0" b="0" />
+                            </Gradient>
+                        </Texture>
+                        <Texture setAllPoints="true" parentKey="GradientBackgroundCenterRight">
+                            <Size x="16" y="14" />
+                            <Color r="0" g="0" b="0" a="1" />
+                            <Gradient orientation="HORIZONTAL">
+                                <MinColor a="0.8" r="0" g="0" b="0" />
+                                <MaxColor a="0" r="0" g="0" b="0" />
+                            </Gradient>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            do local __t = (((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()):GetParent()) and ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()):GetParent()).Border); if __t then self.ItemLevel:SetPoint("CENTER", __t, "CENTER", 0, -8); end end
+            do local __t = ((self.GradientBackgroundCenterLeft and self.GradientBackgroundCenterLeft:GetParent()) and (self.GradientBackgroundCenterLeft and self.GradientBackgroundCenterLeft:GetParent()).ItemLevel); if __t then self.GradientBackgroundCenterLeft:SetPoint("RIGHT", __t, "CENTER", 0, 0); end end
+            do local __t = ((self.GradientBackgroundCenterRight and self.GradientBackgroundCenterRight:GetParent()) and (self.GradientBackgroundCenterRight and self.GradientBackgroundCenterRight:GetParent()).ItemLevel); if __t then self.GradientBackgroundCenterRight:SetPoint("LEFT", __t, "CENTER", 0, 0); end end
+        </OnLoad>
+                </Scripts>
+            </Frame>
+        </Frames>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+        </OnLoad>
+        </Scripts>
+    </Button>
+    <Button name="NarciEquipmentFlyoutButtonTemplate" inherits="NarciSlotButtonTemplate" frameStrata="DIALOG" virtual="true">
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentFlyoutButtonMixin");
+        </OnLoad>
+            <OnClick> self:OnClick(button, down); </OnClick>
+            <OnEnter> self:OnEnter(motion); </OnEnter>
+            <OnLeave> self:OnLeave(motion); </OnLeave>
+            <OnEvent> self:OnEvent(event, ...); </OnEvent>
+        </Scripts>
+        <Frames>
+            <Button inherits="NarciRuneSlotRightTemplate">
+                <Anchors>
+                    <Anchor point="RIGHT" x="4" y="0" />
+                </Anchors>
+                <Scripts>
+                    <OnEnter />
+                    <OnLeave />
+                </Scripts>
+            </Button>
+        </Frames>
+        <Animations>
+            <AnimationGroup parentKey="FlyUp">
+                <Translation offsetY="-8" duration="0" order="1" />
+                <Alpha fromAlpha="0" toAlpha="0" duration="0" order="1" />
+                <Translation offsetY="8" duration="0.2" order="2" smoothing="OUT" parentKey="Move" />
+                <Alpha fromAlpha="0" toAlpha="1" duration="0.2" order="2" parentKey="Fade" />
+            </AnimationGroup>
+        </Animations>
+    </Button>
+    <Button name="NarciEquipmentSlotButtonTemplate" inherits="NarciSlotButtonTemplate" virtual="true">
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            self:OnLoad();
+        </OnLoad>
+            <OnDragStart> self:OnDragStart(button); </OnDragStart>
+            <OnReceiveDrag> self:OnReceiveDrag(); </OnReceiveDrag>
+            <OnHide> self:OnHide(); </OnHide>
+            <PreClick> self:PreClick(button, down); </PreClick>
+            <PostClick> self:PostClick(button, down); </PostClick>
+            <OnEnter> self:OnEnter(motion); </OnEnter>
+            <OnLeave> self:OnLeave(motion); </OnLeave>
+            <OnEvent> self:OnEvent(event, ...); </OnEvent>
+        </Scripts>
+    </Button>
+    <Button name="NarciSlotButtonLeftTemplate" inherits="NarciEquipmentSlotButtonTemplate" virtual="true">
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture setAllPoints="true" parentKey="GradientBackground">
+                    <Size x="140" y="40" />
+                    <Color r="0" g="0" b="0" a="1" />
+                    <Anchors>
+                        <Anchor point="LEFT" relativePoint="RIGHT" x="-32" y="0" />
+                    </Anchors>
+                    <Gradient orientation="HORIZONTAL">
+                        <MinColor a="0.8" r="1" g="1" b="1" />
+                        <MaxColor a="0" r="1" g="1" b="1" />
+                    </Gradient>
+                </Texture>
+            </Layer>
+            <Layer level="OVERLAY">
+                <FontString parentKey="Name" inherits="NarciFontItemName" justifyH="LEFT" justifyV="TOP" maxLines="2">
+                    <Size x="0" y="0" />
+                    <Animations>
+                        <AnimationGroup parentKey="anim1">
+                            <Alpha fromAlpha="1" toAlpha="0" duration="0.2" order="1" />
+                        </AnimationGroup>
+                        <AnimationGroup parentKey="anim2">
+                            <Alpha fromAlpha="0" toAlpha="1" duration="0.2" order="1" />
+                        </AnimationGroup>
+                    </Animations>
+                </FontString>
+                <FontString parentKey="ItemLevel" inherits="NarciFontNormal10White" justifyH="LEFT" justifyV="TOP" maxLines="2">
+                    <Size x="0" y="0" />
+                    <Animations>
+                        <AnimationGroup parentKey="anim1">
+                            <Alpha fromAlpha="1" toAlpha="0" duration="0.2" order="1" />
+                        </AnimationGroup>
+                        <AnimationGroup parentKey="anim2">
+                            <Alpha fromAlpha="0" toAlpha="1" duration="0.2" order="1" />
+                        </AnimationGroup>
+                    </Animations>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button inherits="NarciClickableGemSlotTemplate">
+                <Anchors>
+                    <Anchor point="RIGHT" relativePoint="LEFT" x="11" y="0" />
+                </Anchors>
+                <HitRectInsets>
+                    <AbsInset left="2" right="8" top="4" bottom="4" />
+                </HitRectInsets>
+            </Button>
+            <Button inherits="NarciRuneSlotLeftTemplate">
+                <Anchors>
+                    <Anchor point="LEFT" relativePoint="LEFT" x="-4" y="0" />
+                </Anchors>
+            </Button>
+        </Frames>
+        <Animations>
+            <AnimationGroup parentKey="animOut">
+                <Translation smoothing="IN" offsetX="-120" duration="0.6" order="1" />
+            </AnimationGroup>
+        </Animations>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPLEFT", __t, "TOPLEFT", 30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMLEFT", __t, "BOTTOMLEFT", 30, 6); end end
+            self:OnLoad();
+        </OnLoad>
+        </Scripts>
+    </Button>
+    <Button name="NarciSlotButtonRightTemplate" inherits="NarciEquipmentSlotButtonTemplate" virtual="true">
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture setAllPoints="true" parentKey="GradientBackground">
+                    <Size x="140" y="40" />
+                    <Color r="0" g="0" b="0" a="1" />
+                    <Anchors>
+                        <Anchor point="RIGHT" relativePoint="LEFT" x="32" y="0" />
+                    </Anchors>
+                    <Gradient orientation="HORIZONTAL">
+                        <MinColor a="0" r="1" g="1" b="1" />
+                        <MaxColor a="0.8" r="1" g="1" b="1" />
+                    </Gradient>
+                </Texture>
+            </Layer>
+            <Layer level="OVERLAY">
+                <FontString parentKey="Name" inherits="NarciFontItemName" justifyH="RIGHT" justifyV="TOP" maxLines="2">
+                    <Size x="0" y="0" />
+                    <Animations>
+                        <AnimationGroup parentKey="anim1">
+                            <Alpha fromAlpha="1" toAlpha="0" duration="0.2" order="1" />
+                        </AnimationGroup>
+                        <AnimationGroup parentKey="anim2">
+                            <Alpha fromAlpha="0" toAlpha="1" duration="0.2" order="1" />
+                        </AnimationGroup>
+                    </Animations>
+                </FontString>
+                <FontString parentKey="ItemLevel" inherits="NarciFontNormal10White" justifyH="RIGHT" justifyV="TOP" maxLines="2">
+                    <Size x="0" y="0" />
+                    <Animations>
+                        <AnimationGroup parentKey="anim1">
+                            <Alpha fromAlpha="1" toAlpha="0" duration="0.2" order="1" />
+                        </AnimationGroup>
+                        <AnimationGroup parentKey="anim2">
+                            <Alpha fromAlpha="0" toAlpha="1" duration="0.2" order="1" />
+                        </AnimationGroup>
+                    </Animations>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button inherits="NarciClickableGemSlotTemplate">
+                <Anchors>
+                    <Anchor point="LEFT" relativePoint="RIGHT" x="-11" y="0" />
+                </Anchors>
+                <HitRectInsets>
+                    <AbsInset left="8" right="2" top="4" bottom="4" />
+                </HitRectInsets>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self.GemIcon and self.GemIcon:GetParent()) and (self.GemIcon and self.GemIcon:GetParent()).GemBorder); if __t then self.GemIcon:SetPoint("CENTER", __t, "CENTER", 0, 0); end end
+            Mixin(self, "NarciGemSlotMixin");
+            self.isRight = true;
+						self.GemBorder:SetTexCoord(1, 0, 0, 1);
+						self.GemBorderShadow:SetTexCoord(1, 0, 0, 1);
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciRuneSlotRightTemplate">
+                <Anchors>
+                    <Anchor point="RIGHT" x="4" y="0" />
+                </Anchors>
+            </Button>
+        </Frames>
+        <Animations>
+            <AnimationGroup parentKey="animOut">
+                <Translation smoothing="IN" offsetX="120" duration="0.6" order="1" />
+            </AnimationGroup>
+        </Animations>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            self.isRight = true;
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPRIGHT", __t, "TOPRIGHT", -30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", -30, 6); end end
+            self:OnLoad();
+        </OnLoad>
+        </Scripts>
+    </Button>
+    <Frame name="Narci_GuideLineFrame" setAllPoints="true">
+        <Anchors>
+            <Anchor point="TOPLEFT" relativeTo="UIParent" relativePoint="TOPLEFT" x="0" />
+            <Anchor point="BOTTOMRIGHT" relativeTo="UIParent" relativePoint="BOTTOMRIGHT" x="0" />
+        </Anchors>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture setAllPoints="true" hidden="true">
+                    <Color r="0.18" g="0.20" b="1" a="0.25" />
+                </Texture>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Frame name="Narci_VirtualLineLeft" parentKey="VirtualLineLeft">
+                <Size>
+                    <AbsDimension x="1" y="1" />
+                </Size>
+                <Anchors>
+                    <Anchor point="LEFT" x="80" y="0" />
+                </Anchors>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture setAllPoints="true" hidden="true">
+                            <Size x="1" y="1000" />
+                            <Color r="0.64" g="0.21" b="0.93" a="1" />
+                            <Anchors>
+                                <Anchor point="CENTER" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <Frame parentKey="AnimFrame" inherits="NarciAnimContainerFrame" hidden="true">
+                        <Scripts>
+                            <OnUpdate function="Narci_LeftLineAnimFrame_OnUpdate" />
+                        </Scripts>
+                    </Frame>
+                </Frames>
+            </Frame>
+            <Frame name="Narci_VirtualLineRight" parentKey="VirtualLineRight">
+                <Size>
+                    <AbsDimension x="1" y="1" />
+                </Size>
+                <Anchors>
+                    <Anchor point="RIGHT" x="-496" y="0" />
+                </Anchors>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture setAllPoints="true" hidden="true">
+                            <Size x="1" y="1000" />
+                            <Color r="0.64" g="0.21" b="0.93" a="1" />
+                            <Anchors>
+                                <Anchor point="CENTER" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <Frame parentKey="AnimFrame" inherits="NarciAnimContainerFrame" hidden="true">
+                        <Scripts>
+                            <OnUpdate function="Narci_RightLineAnimFrame_OnUpdate" />
+                        </Scripts>
+                    </Frame>
+                </Frames>
+            </Frame>
+            <Frame name="Narci_VirtualLineCenter" parentKey="VirtualLineCenter" hidden="true" setAllPoints="true">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativeTo="Narci_VirtualLineLeft" relativePoint="TOPLEFT" x="0" y="0" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="Narci_VirtualLineRight" relativePoint="BOTTOMRIGHT" x="0" y="0" />
+                </Anchors>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture setAllPoints="true" hidden="true">
+                            <Size x="2" y="1000" />
+                            <Color r="1" g="1" b="1" a="0.2" />
+                            <Anchors>
+                                <Anchor point="CENTER" x="0" y="0" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+            </Frame>
+            <Frame name="Narci_VirtualLineRightCenter" parentKey="VirtualLineRightCenter" hidden="false" setAllPoints="true">
+                <Size y="1" />
+                <Anchors>
+                    <Anchor point="LEFT" relativeTo="Narci_VirtualLineRight" relativePoint="LEFT" x="0" y="0" />
+                    <Anchor point="RIGHT" />
+                </Anchors>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture setAllPoints="true" hidden="true">
+                            <Color r="1" g="1" b="1" a="0.6" />
+                            <Anchors>
+                                <Anchor point="TOP" />
+                                <Anchor point="BOTTOM" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+            </Frame>
+        </Frames>
+        <Scripts>
+            <OnLoad function="Narci_GuideLineFrame_OnSizing" />
+        </Scripts>
+    </Frame>
+    <Frame name="Narci_Character" setAllPoints="true" hidden="true">
+        <Frames>
+            <Frame name="Narci_EquipmentFlyoutFrame" hidden="true" enableMouse="false" frameStrata="HIGH">
+                <Size x="64" y="64" />
+                <Frames>
+                    <Frame frameStrata="HIGH" enableMouse="true" parentKey="ButtonFrame" clampedToScreen="true">
+                        <Anchors>
+                            <Anchor point="TOPLEFT" relativePoint="TOPRIGHT" x="0" y="0" />
+                        </Anchors>
+                    </Frame>
+                </Frames>
+                <Layers>
+                    <Layer level="BORDER">
+                        <Texture setAllPoints="true" hidden="true">
+                            <Color r="0.4" g="0.4" b="1" a="0.6" />
+                        </Texture>
+                    </Layer>
+                    <Layer level="OVERLAY" textureSubLevel="6">
+                        <Texture parentKey="Arrow" file="Interface\AddOns\Narcissus\Art\Widgets\Arrows\UnequipArrow-Yellow.tga" hidden="true">
+                            <Size x="36" y="36" />
+                            <Anchors>
+                                <Anchor point="CENTER" relativePoint="LEFT" x="-32" y="8" />
+                            </Anchors>
+                            <Animations>
+                                <AnimationGroup parentKey="anim" looping="REPEAT">
+                                    <Translation parentKey="Translation" offsetY="-8" duration="0.6" order="1" smoothing="IN" />
+                                    <Translation parentKey="Translation" offsetY="8" duration="0.6" order="2" smoothing="OUT" />
+                                </AnimationGroup>
+                            </Animations>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciEquipmentFlyoutFrameMixin");
+            self:OnLoad();
+        </OnLoad>
+                    <OnHide> self:OnHide(); </OnHide>
+                    <OnShow> self:OnShow(); </OnShow>
+                    <OnEvent> self:OnEvent(event, ...); </OnEvent>
+                </Scripts>
+            </Frame>
+            <Frame name="Narci_XmogNameFrame" parentKey="XmogNameFrame" Alpha="1" hidden="true" frameStrata="HIGH" scale="0.8">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativeTo="Narci_GuideLineFrame" relativePoint="TOPLEFT" x="20" y="-20" />
+                </Anchors>
+                <Size x="100" y="100" />
+                <Layers>
+                    <Layer level="BACKGROUND" textureSubLevel="1">
+                        <Texture setAllPoints="true" parentKey="Background">
+                            <Size x="240" y="60" />
+                            <Color r="0" g="0" b="0" a="1" />
+                            <Anchors>
+                                <Anchor point="LEFT" relativePoint="CENTER" x="20" y="0" />
+                            </Anchors>
+                            <Gradient orientation="HORIZONTAL">
+                                <MinColor a="0.6" r="0" g="0" b="0" />
+                                <MaxColor a="0" r="0" g="0" b="0" />
+                            </Gradient>
+                        </Texture>
+                        <Texture name="Narci_FigureModelReference" parentKey="FigureModelReference">
+                            <Size x="140" y="100" />
+                            <Anchors>
+                                <Anchor point="CENTER" relativePoint="CENTER" x="0" y="0" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                    <Layer level="OVERLAY">
+                        <FontString parentKey="ArmorString" inherits="NarciFontPlayerInfo" justifyH="LEFT" justifyV="TOP" text="1208 Peterodox">
+                            <Size x="0" y="0" />
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <Frame frameLevel="1">
+                        <Size x="102" y="102" />
+                        <Anchors>
+                            <Anchor point="CENTER" x="0" y="0" />
+                        </Anchors>
+                        <Layers>
+                            <Layer level="BACKGROUND" textureSubLevel="1">
+                                <Texture hidden="true" file="Interface\AddOns\Narcissus\Art\BasicShapes\Hexagon" Alpha="0.8">
+                                    <Size x="80" y="80" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" x="0" y="0" />
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                            <Layer level="BACKGROUND" textureSubLevel="3">
+                                <Texture parentKey="TubeBorder" file="Interface\AddOns\Narcissus\Art\Widgets\Portrait\PortraitBorder">
+                                    <TexCoords left="0" right="0.5" top="0" bottom="0.55859375" />
+                                    <Size x="91" y="102" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" x="0" y="0" />
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                        </Layers>
+                    </Frame>
+                    <Frame parentKey="TempPortraitFrame" frameLevel="1">
+                        <Size x="72" y="72" />
+                        <Anchors>
+                            <Anchor point="CENTER" relativePoint="CENTER" />
+                        </Anchors>
+                        <Layers>
+                            <Layer level="BACKGROUND" textureSubLevel="2">
+                                <Texture parentKey="PortraitTexture" />
+                                <Texture parentKey="PortraitMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE" setAllPoints="true" hidden="true">
+                                    <Size x="84" y="84" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" relativePoint="CENTER" />
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                        </Layers>
+                        <Scripts>
+                            <OnShow>
+								SetPortraitTexture(self.PortraitTexture, "player", true);
+							</OnShow>
+                        </Scripts>
+                    </Frame>
+                    <Frame frameLevel="3">
+                        <Size x="102" y="102" />
+                        <Anchors>
+                            <Anchor point="CENTER" x="0" y="0" />
+                        </Anchors>
+                        <Layers>
+                            <Layer level="BACKGROUND">
+                                <Texture parentKey="TubeBorder" file="Interface\AddOns\Narcissus\Art\Widgets\Portrait\PortraitBorder">
+                                    <TexCoords left="0.5" right="1" top="0" bottom="0.55859375" />
+                                    <Size x="91" y="102" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" x="0" y="0" />
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                        </Layers>
+                    </Frame>
+                    <EditBox parentKey="MogNameEditBox" clipChildren="false" autoFocus="false" letters="24" multiLine="false" inherits="NarciEditBoxTemplate">
+                        <Size>
+                            <AbsDimension x="386" y="24" />
+                        </Size>
+                        <FontString justifyH="LEFT" justifyV="BOTTOM" />
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Background); if __t then self:SetPoint("BOTTOMLEFT", __t, "BOTTOMLEFT", 26, 8); end end
+        </OnLoad>
+                            <OnEnter>
+								if self:GetParent():GetAlpha() ~= 1 then
+									return;
+								end
+								SetCursor("Interface/CURSOR/Cast.blp")
+							</OnEnter>
+                            <OnTextChanged>
+								NarciAPI.SmartFontType(self)
+								local LetterNum = self:GetNumLetters()
+								local w = math.max(LetterNum*16, 180);
+								self:GetParent().Background:SetWidth(w)
+							</OnTextChanged>
+                        </Scripts>
+                    </EditBox>
+                </Frames>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self.ArmorString and self.ArmorString:GetParent()) and (self.ArmorString and self.ArmorString:GetParent()).Background); if __t then self.ArmorString:SetPoint("TOPLEFT", __t, "TOPLEFT", 26, -9); end end
+        </OnLoad>
+                </Scripts>
+            </Frame>
+            <Button inherits="NarciSlotButtonLeftTemplate" parentKey="ChestSlot" id="5">
+                <Anchors>
+                    <Anchor point="LEFT" relativeTo="Narci_VirtualLineLeft" relativePoint="CENTER" x="0" y="0" />
+                </Anchors>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPLEFT", __t, "TOPLEFT", 30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMLEFT", __t, "BOTTOMLEFT", 30, 6); end end
+            self.slotName = "ChestSlot";
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonLeftTemplate" parentKey="BackSlot" id="15">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPLEFT", __t, "TOPLEFT", 30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMLEFT", __t, "BOTTOMLEFT", 30, 6); end end
+            self.slotName = "BackSlot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).ChestSlot); if __t then self:SetPoint("BOTTOM", __t, "TOP", 0, 2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonLeftTemplate" parentKey="ShoulderSlot" id="3">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPLEFT", __t, "TOPLEFT", 30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMLEFT", __t, "BOTTOMLEFT", 30, 6); end end
+            self.slotName = "ShoulderSlot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).BackSlot); if __t then self:SetPoint("BOTTOM", __t, "TOP", 0, 2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonLeftTemplate" parentKey="NeckSlot" id="2">
+                <Frames>
+                    <Frame name="Narci_HeartofAzeroth_AnimFrame" Alpha="0" clampedToScreen="true">
+                        <Anchors>
+                            <Anchor point="BOTTOMLEFT" relativePoint="TOPLEFT" x="2" y="-2" />
+                        </Anchors>
+                        <Size x="256" y="144" />
+                        <Layers>
+                            <Layer level="OVERLAY">
+                                <Texture parentKey="Sequence" file="Interface\AddOns\Narcissus\Art\Animations\HeartBox.png">
+                                    <TexCoords left="0" right="0.25" top="0" bottom="0.140625" />
+                                    <Anchors>
+                                        <Anchor point="TOPLEFT" />
+                                        <Anchor point="BOTTOMRIGHT" />
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                            <Layer level="ARTWORK">
+                                <FontString parentKey="Quote" inherits="NarciFontNormal10White" justifyH="CENTER" justifyV="MIDDLE" text=" " Alpha="0">
+                                    <Size x="86" y="0" />
+                                    <Color r="0.8" g="0.8" b="0.8" a="1" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" relativePoint="CENTER" x="66" y="0" />
+                                    </Anchors>
+                                </FontString>
+                                <FontString parentKey="SN" inherits="NarciFontNormal10White" justifyH="CENTER" justifyV="MIDDLE" text=" " Alpha="0">
+                                    <Size x="0" y="0" />
+                                    <Color r="0.4" g="0.4" b="0.4" a="1" />
+                                </FontString>
+                            </Layer>
+                            <Layer level="BACKGROUND">
+                                <Texture parentKey="Background" file="Interface\AddOns\Narcissus\Art\Animations\HeartBox-Static" Alpha="0">
+                                    <TexCoords left="0" right="1" top="0" bottom="0.5625" />
+                                    <Anchors>
+                                        <Anchor point="TOPLEFT" />
+                                        <Anchor point="BOTTOMRIGHT" />
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                        </Layers>
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self.SN and self.SN:GetParent()) and (self.SN and self.SN:GetParent()).Quote); if __t then self.SN:SetPoint("CENTER", __t, "CENTER", 0, -48); end end
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                </Frames>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPLEFT", __t, "TOPLEFT", 30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMLEFT", __t, "BOTTOMLEFT", 30, 6); end end
+            self.slotName = "NeckSlot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).ShoulderSlot); if __t then self:SetPoint("BOTTOM", __t, "TOP", 0, 2); end end
+            self:OnLoad();
+        </OnLoad>
+                    <OnEnter>
+						self:OnEnter();
+						if self.isAzeriteItem then
+							AnimationSequenceContainer_Heart:Hide();
+							AnimationSequenceContainer_Heart:Show();
+							AnimationSequenceContainer_Heart.OppoDirection = false;
+						end
+					</OnEnter>
+                    <OnLeave>
+						self:OnLeave();
+						AnimationSequenceContainer_Heart:Hide();
+						AnimationSequenceContainer_Heart:Show();
+						AnimationSequenceContainer_Heart.OppoDirection = true
+					</OnLeave>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonLeftTemplate" parentKey="HeadSlot" id="1">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPLEFT", __t, "TOPLEFT", 30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMLEFT", __t, "BOTTOMLEFT", 30, 6); end end
+            self.slotName = "HeadSlot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).NeckSlot); if __t then self:SetPoint("BOTTOM", __t, "TOP", 0, 2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonLeftTemplate" parentKey="WristSlot" id="9">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPLEFT", __t, "TOPLEFT", 30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMLEFT", __t, "BOTTOMLEFT", 30, 6); end end
+            self.slotName = "WristSlot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).ChestSlot); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonLeftTemplate" parentKey="MainHandSlot" id="16">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPLEFT", __t, "TOPLEFT", 30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMLEFT", __t, "BOTTOMLEFT", 30, 6); end end
+            self.slotName = "MainHandSlot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).WristSlot); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonLeftTemplate" parentKey="SecondaryHandSlot" id="17">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPLEFT", __t, "TOPLEFT", 30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMLEFT", __t, "BOTTOMLEFT", 30, 6); end end
+            self.slotName = "SecondaryHandSlot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).MainHandSlot); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonLeftTemplate" parentKey="ShirtSlot">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPLEFT", __t, "TOPLEFT", 30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMLEFT", __t, "BOTTOMLEFT", 30, 6); end end
+            self.slotName = "ShirtSlot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).SecondaryHandSlot); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonRightTemplate" parentKey="Finger0Slot" id="11">
+                <Anchors>
+                    <Anchor point="RIGHT" relativeTo="Narci_VirtualLineRight" relativePoint="CENTER" x="0" y="0" />
+                </Anchors>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            self.isRight = true;
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPRIGHT", __t, "TOPRIGHT", -30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", -30, 6); end end
+            self.slotName = "Finger0Slot";
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonRightTemplate" parentKey="FeetSlot" id="8">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            self.isRight = true;
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPRIGHT", __t, "TOPRIGHT", -30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", -30, 6); end end
+            self.slotName = "FeetSlot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Finger0Slot); if __t then self:SetPoint("BOTTOM", __t, "TOP", 0, 2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonRightTemplate" parentKey="LegsSlot" id="7">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            self.isRight = true;
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPRIGHT", __t, "TOPRIGHT", -30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", -30, 6); end end
+            self.slotName = "LegsSlot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).FeetSlot); if __t then self:SetPoint("BOTTOM", __t, "TOP", 0, 2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonRightTemplate" parentKey="WaistSlot" id="6">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            self.isRight = true;
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPRIGHT", __t, "TOPRIGHT", -30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", -30, 6); end end
+            self.slotName = "WaistSlot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).LegsSlot); if __t then self:SetPoint("BOTTOM", __t, "TOP", 0, 2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonRightTemplate" parentKey="HandsSlot" id="10">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            self.isRight = true;
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPRIGHT", __t, "TOPRIGHT", -30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", -30, 6); end end
+            self.slotName = "HandsSlot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).WaistSlot); if __t then self:SetPoint("BOTTOM", __t, "TOP", 0, 2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonRightTemplate" parentKey="Finger1Slot" id="12">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            self.isRight = true;
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPRIGHT", __t, "TOPRIGHT", -30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", -30, 6); end end
+            self.slotName = "Finger1Slot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Finger0Slot); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonRightTemplate" parentKey="Trinket0Slot" id="13">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            self.isRight = true;
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPRIGHT", __t, "TOPRIGHT", -30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", -30, 6); end end
+            self.slotName = "Trinket0Slot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Finger1Slot); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonRightTemplate" parentKey="Trinket1Slot" id="14">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            self.isRight = true;
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPRIGHT", __t, "TOPRIGHT", -30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", -30, 6); end end
+            self.slotName = "Trinket1Slot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Trinket0Slot); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciSlotButtonRightTemplate" parentKey="TabardSlot">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemButtonSharedMixin");
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.IconOverlay and self.IconOverlay:GetParent()) and (self.IconOverlay and self.IconOverlay:GetParent()).Icon); if __t then self.IconOverlay:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            Mixin(self, "NarciEquipmentSlotMixin");
+            self.isRight = true;
+            do local __t = ((self.Name and self.Name:GetParent()) and (self.Name and self.Name:GetParent()).GradientBackground); if __t then self.Name:SetPoint("TOPRIGHT", __t, "TOPRIGHT", -30, -7); end end
+            do local __t = ((self.ItemLevel and self.ItemLevel:GetParent()) and (self.ItemLevel and self.ItemLevel:GetParent()).GradientBackground); if __t then self.ItemLevel:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", -30, 6); end end
+            self.slotName = "TabardSlot";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Trinket1Slot); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -2); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Button>
+        </Frames>
+        <Animations>
+            <AnimationGroup parentKey="animOut">
+                <Alpha fromAlpha="1" toAlpha="0" duration="0.4" order="1" />
+                <Scripts>
+                    <OnPlay>
+						self:GetParent():UnregisterEvent("PLAYER_REGEN_ENABLED");
+					</OnPlay>
+                    <OnFinished>
+						self:GetParent():Hide();
+					</OnFinished>
+                </Scripts>
+            </AnimationGroup>
+            <AnimationGroup parentKey="AutoStand">
+                <Translation startDelay="23" duration="0" order="1" />
+                <Scripts>
+                    <OnFinished>
+						DoEmote("Stand", "none");
+						self:Play();
+					</OnFinished>
+                </Scripts>
+            </AnimationGroup>
+        </Animations>
+        <Scripts>
+            <OnShow>
+				self:RegisterEvent("PLAYER_REGEN_DISABLED");
+			</OnShow>
+            <OnHide>
+				self:Hide();
+				self:SetAlpha(0);
+				self:StopAnimating();
+				self:UnregisterEvent("PLAYER_REGEN_DISABLED");
+			</OnHide>
+            <OnEvent>
+				if event == "PLAYER_REGEN_DISABLED" then
+					self:Hide();
+					Narci_GuideLineFrame_SnapToFinalPosition();
+					self:RegisterEvent("PLAYER_REGEN_ENABLED");
+				elseif event == "PLAYER_REGEN_ENABLED" then
+					self:UnregisterEvent(event);
+					if Narci_Attribute:IsVisible() and Narci.isActive then
+						self:Show();
+						self:SetAlpha(1);
+					end
+				end
+			</OnEvent>
+        </Scripts>
+    </Frame>
+    <Frame name="Narci_Attribute" hidden="true" frameStrata="MEDIUM" frameLevel="8">
+        <Anchors>
+            <Anchor point="BOTTOMRIGHT" relativeTo="Narci_GuideLineFrame" relativePoint="BOTTOMRIGHT" />
+            <Anchor point="TOPLEFT" relativeTo="Narci_VirtualLineRight" relativePoint="CENTER" y="302" />
+        </Anchors>
+        <Layers>
+			
+		</Layers>
+        <Frames>
+            <Frame name="Narci_PlayerInfoFrame" parentKey="PlayerInfo" frameLevel="20">
+                <Size>
+                    <AbsDimension x="200" y="40" />
+                </Size>
+                <Anchors>
+                    <Anchor point="TOP" relativePoint="TOP" y="0" />
+                </Anchors>
+                <Layers>
+                    <Layer level="OVERLAY">
+                        <FontString parentKey="Miscellaneous" inherits="NarciFontPlayerInfo" justifyH="CENTER" justifyV="BOTTOM" text="1208 Peterodox">
+                            <Size x="0" y="0" />
+                            <Color r="0.92" g="0.92" b="0.92" />
+                            <Anchors>
+                                <Anchor point="BOTTOM" relativePoint="BOTTOM" x="0" y="0" />
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <EditBox parentKey="PlayerName" autoFocus="false" letters="24" multiLine="false" inherits="NarciEditBoxTemplate">
+                        <Size>
+                            <AbsDimension x="400" y="24" />
+                        </Size>
+                        <Anchors>
+                            <Anchor point="TOP" relativePoint="TOP" x="0" y="0" />
+                        </Anchors>
+                        <FontString justifyH="CENTER" justifyV="TOP">
+                            <Color r="0.92" g="0.92" b="0.92" />
+                        </FontString>
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciCharacterUIPlayerNameEditBoxMixin");
+        </OnLoad>
+                            <OnShow> self:OnShow(); </OnShow>
+                            <OnTextChanged> self:OnTextChanged(userInput); </OnTextChanged>
+                            <OnEscapePressed> self:OnEscapePressed(); </OnEscapePressed>
+                            <OnEnterPressed> self:OnEnterPressed(); </OnEnterPressed>
+                        </Scripts>
+                        <Frames>
+                            <Button parentKey="AliasButton" Alpha="0">
+                                <Size x="160" y="20" />
+                                <Anchors>
+                                    <Anchor point="BOTTOM" relativePoint="TOP" x="0" y="4" />
+                                </Anchors>
+                                <ButtonText inherits="NarciFontNormal10" justifyH="CENTER" maxLines="1" parentKey="Label">
+                                    <Size x="0" y="0" />
+                                    <Color r="0.25" g="0.78" b="0.92" a="1" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" x="0" y="0" />
+                                    </Anchors>
+                                </ButtonText>
+                                <PushedTextOffset>
+                                    <AbsDimension x="0.8" y="-0.8" />
+                                </PushedTextOffset>
+                                <Layers>
+                                    <Layer level="BACKGROUND" textureSubLevel="10">
+                                        <Texture parentKey="Background" setAllPoints="true">
+                                            <Size y="20" />
+                                            <Color a="0.4" r="1" g="1" b="1" />
+                                            <Gradient orientation="VERTICAL">
+                                                <MinColor a="1" r="0.0" g="0.0" b="0.0" />
+                                                <MaxColor a="1" r="0.1" g="0.1" b="0.1" />
+                                            </Gradient>
+                                        </Texture>
+                                    </Layer>
+                                    <Layer level="BORDER">
+                                        <Texture parentKey="Highlight" setAllPoints="true" hidden="true">
+                                            <Color a="1" r="1" g="1" b="1" />
+                                            <Gradient orientation="VERTICAL">
+                                                <MinColor a="1" r="0.65" g="0.65" b="0.65" />
+                                                <MaxColor a="1" r="1" g="1" b="1" />
+                                            </Gradient>
+                                        </Texture>
+                                    </Layer>
+                                </Layers>
+                                <Scripts>
+                                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciCharacterUIAliasButtonMixin");
+            do local __t = ((self.Background and self.Background:GetParent()) and (self.Background and self.Background:GetParent()).Label); if __t then self.Background:SetPoint("LEFT", __t, "LEFT", -6, 0); end end
+            do local __t = ((self.Background and self.Background:GetParent()) and (self.Background and self.Background:GetParent()).Label); if __t then self.Background:SetPoint("RIGHT", __t, "RIGHT", 6, 0); end end
+            do local __t = ((self.Highlight and self.Highlight:GetParent()) and (self.Highlight and self.Highlight:GetParent()).Background); if __t then self.Highlight:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.Highlight and self.Highlight:GetParent()) and (self.Highlight and self.Highlight:GetParent()).Background); if __t then self.Highlight:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            self:OnLoad();
+        </OnLoad>
+                                    <OnEnter> self:OnEnter(motion); </OnEnter>
+                                    <OnLeave> self:OnLeave(motion); </OnLeave>
+                                    <OnShow> self:OnShow(); </OnShow>
+                                    <OnHide> self:OnHide(); </OnHide>
+                                    <OnClick> self:OnClick(button, down); </OnClick>
+                                </Scripts>
+                            </Button>
+                        </Frames>
+                    </EditBox>
+                    <Frame parentKey="MouseOverFrame" frameLevel="20">
+                        <Anchors>
+                            <Anchor point="TOPLEFT" relativePoint="TOPLEFT" x="-80" y="60" />
+                            <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" x="80" y="-40" />
+                        </Anchors>
+                        <Layers>
+                            <Layer level="BACKGROUND" textureSubLevel="10">
+                                <Texture parentKey="Background" setAllPoints="true" hidden="true">
+                                    <Color a="1" r="0" g="0" b="1" />
+                                </Texture>
+                            </Layer>
+                        </Layers>
+                        <Scripts>
+                            <OnEnter>
+								local AliasButton = self:GetParent().PlayerName.AliasButton;
+                				AliasButton:FadeIn(0.15);
+							</OnEnter>
+                            <OnLeave>
+								Narci:HideButtonTooltip();
+								SetCursor("Interface/CURSOR/Point.blp")
+								local PlayerNameFrame = self:GetParent().PlayerName;
+								if not self:IsMouseOver() or (Narci_TitleFrame:IsMouseOver()) then
+									PlayerNameFrame.AliasButton:FadeOut(0.15);
+									PlayerNameFrame:SaveAndExit();
+								end
+							</OnLeave>
+                        </Scripts>
+                    </Frame>
+                </Frames>
+                <Scripts>
+                    <OnLoad function="Narci_SetPlayerName" />
+                </Scripts>
+            </Frame>
+            <Frame name="Narci_ItemLevelFrame" parentKey="ItemLevelFrame">
+                <Size>
+                    <AbsDimension x="200" y="100" />
+                </Size>
+                <Frames>
+                    <Button parentKey="CenterButton">
+                        <Size x="102" y="102" />
+                        <HitRectInsets>
+                            <AbsInset left="10" right="10" top="10" bottom="10" />
+                        </HitRectInsets>
+                        <Anchors>
+                            <Anchor point="CENTER" x="0" y="0" />
+                        </Anchors>
+                        <Layers>
+                            <Layer level="ARTWORK" textureSubLevel="3">
+                                <Texture parentKey="Reference">
+                                    <Size x="80" y="80" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" x="0" y="0" />
+                                    </Anchors>
+                                </Texture>
+                                <Texture setAllPoints="true" parentKey="Fluid">
+                                    <Size x="100" y="42" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" relativePoint="CENTER" x="0" y="0" />
+                                    </Anchors>
+                                </Texture>
+                                <Texture parentKey="FluidMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE" hidden="true">
+                                    <Size>
+                                        <AbsDimension x="66" y="66" />
+                                    </Size>
+                                    <Anchors>
+                                        <Anchor point="BOTTOM" relativePoint="CENTER" y="-33" />
+                                    </Anchors>
+                                </Texture>
+                                <Texture setAllPoints="true" parentKey="Surface" alphaMode="ADD">
+                                    <Size x="100" y="2" />
+                                    <Color r="1" g="1" b="1" a="0.8" />
+                                    <Gradient orientation="VERTICAL">
+                                        <MinColor a="0" r="1" g="1" b="1" />
+                                        <MaxColor a="1" r="1" g="1" b="1" />
+                                    </Gradient>
+                                </Texture>
+                                <Texture hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE" hidden="true">
+                                    <Size>
+                                        <AbsDimension x="66" y="66" />
+                                    </Size>
+                                    <Anchors>
+                                        <Anchor point="CENTER" />
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                            <Layer level="ARTWORK" textureSubLevel="2">
+                                <Texture parentKey="FluidBackground" file="Interface\AddOns\Narcissus\Art\Widgets\ItemLevel\HexagonTube">
+                                    <TexCoords left="0.5" right="1" top="0" bottom="0.5" />
+                                    <Size x="104.0" y="104.0" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" x="0" y="0" />
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                            <Layer level="OVERLAY" textureSubLevel="2">
+                                <Texture parentKey="TubeBorder" file="Interface\AddOns\Narcissus\Art\Widgets\ItemLevel\HexagonTube">
+                                    <TexCoords left="0" right="0.5" top="0" bottom="0.5" />
+                                    <Size x="104.0" y="104.0" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" x="0" y="0" />
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                            <Layer level="OVERLAY" textureSubLevel="1">
+                                <FontString parentKey="Level" inherits="NarciFontNumber18" justifyH="CENTER" justifyV="MIDDLE" text="N/A">
+                                    <Size x="0" y="0" />
+                                </FontString>
+                                <FontString inherits="NarciFontSemplicita9" justifyH="CENTER" justifyV="BOTTOM" text="MAX" parentKey="Header">
+                                    <Size x="0" y="0" />
+                                </FontString>
+                            </Layer>
+                            <Layer level="OVERLAY" textureSubLevel="3">
+                                <Texture parentKey="Highlight" hidden="true" file="Interface\AddOns\Narcissus\Art\Widgets\ItemLevel\GenericHighlight" alphaMode="ADD" Alpha="0">
+                                    <Size x="100" y="100" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" x="0" y="0" />
+                                    </Anchors>
+                                    <Animations>
+                                        <AnimationGroup parentKey="Bling" looping="NONE">
+                                            <Alpha fromAlpha="0" toAlpha="1" duration="0.4" order="1" />
+                                            <Alpha fromAlpha="1" toAlpha="1" duration="0.2" order="2" />
+                                            <Alpha fromAlpha="1" toAlpha="0" duration="1.4" order="3" />
+                                            <Scripts>
+                                                <OnPlay>
+													PlaySound(54133);
+													self:GetParent():Show();
+												</OnPlay>
+                                                <OnFinished>
+													self:GetParent():Hide();
+												</OnFinished>
+                                            </Scripts>
+                                        </AnimationGroup>
+                                    </Animations>
+                                </Texture>
+                            </Layer>
+                        </Layers>
+                        <Frames>
+							
+						</Frames>
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemLevelCenterButtonMixin");
+            do local __t = ((self.Surface and self.Surface:GetParent()) and (self.Surface and self.Surface:GetParent()).FluidMask); if __t then self.Surface:SetPoint("TOP", __t, "TOP", 0, 0); end end
+            do local __t = ((self.Level and self.Level:GetParent()) and (self.Level and self.Level:GetParent()).Reference); if __t then self.Level:SetPoint("CENTER", __t, "CENTER", 0, -6); end end
+            do local __t = ((self.Header and self.Header:GetParent()) and (self.Header and self.Header:GetParent()).Level); if __t then self.Header:SetPoint("BOTTOM", __t, "TOP", 0, 1); end end
+            self:OnLoad();
+        </OnLoad>
+                            <OnClick> self:OnClick(button, down); </OnClick>
+                            <OnEnter> self:OnEnter(motion); </OnEnter>
+                            <OnLeave> self:OnLeave(motion); </OnLeave>
+                            <OnHide> self:OnHide(); </OnHide>
+                            <OnMouseWheel> self:OnMouseWheel(delta); </OnMouseWheel>
+                        </Scripts>
+                    </Button>
+                    <Button parentKey="LeftButton" hidden="true">
+                        <Size x="76" y="76" />
+                        <Anchors>
+                            <Anchor point="RIGHT" relativePoint="CENTER" x="0" y="0" />
+                        </Anchors>
+                        <Layers>
+                            <Layer level="BACKGROUND">
+                                <Texture parentKey="Background" hidden="false" file="Interface\AddOns\Narcissus\Art\Widgets\ItemLevel\HexagonTube">
+                                    <TexCoords left="0.5" right="1" top="0.5" bottom="1" />
+                                    <Size x="104.0" y="104.0" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" x="0" y="0" />
+                                    </Anchors>
+                                </Texture>
+                                <Texture parentKey="Highlight" file="Interface\AddOns\Narcissus\Art\Widgets\ItemLevel\HexagonTube" Alpha="0">
+                                    <TexCoords left="0" right="0.5" top="0.5" bottom="1" />
+                                    <Size x="104.0" y="104.0" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" x="0" y="0" />
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                            <Layer level="BACKGROUND" textureSubLevel="2">
+                                <FontString parentKey="Level" inherits="NarciFontNumber12" justifyH="CENTER" justifyV="MIDDLE" text="128" hidden="false">
+                                    <Size x="0" y="0" />
+                                    <Anchors>
+                                        <Anchor point="TOP" relativePoint="CENTER" x="0" />
+                                    </Anchors>
+                                </FontString>
+                                <FontString inherits="NarciFontSemplicita9" justifyH="CENTER" justifyV="BOTTOM" text="EA" hidden="false" parentKey="NarciCQ_r7">
+                                    <Size x="0" y="0" />
+                                </FontString>
+                            </Layer>
+                        </Layers>
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self.NarciCQ_r7 and self.NarciCQ_r7:GetParent()) and (self.NarciCQ_r7 and self.NarciCQ_r7:GetParent()).Level); if __t then self.NarciCQ_r7:SetPoint("BOTTOM", __t, "TOP", 0, 2); end end
+        </OnLoad>
+                        </Scripts>
+                    </Button>
+                    <Button parentKey="RightButton" hidden="true">
+                        <Size x="76" y="76" />
+                        <Anchors>
+                            <Anchor point="LEFT" relativePoint="CENTER" x="0" y="0" />
+                        </Anchors>
+                        <Layers>
+                            <Layer level="BACKGROUND">
+                                <Texture parentKey="Background" hidden="false" file="Interface\AddOns\Narcissus\Art\Widgets\ItemLevel\HexagonTube">
+                                    <TexCoords left="1" right="0.5" top="0.5" bottom="1" />
+                                    <Size x="104.0" y="104.0" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" x="0" y="0" />
+                                    </Anchors>
+                                </Texture>
+                                <Texture parentKey="Highlight" file="Interface\AddOns\Narcissus\Art\Widgets\ItemLevel\HexagonTube" Alpha="0">
+                                    <TexCoords left="0.5" right="0" top="0.5" bottom="1" />
+                                    <Size x="104.0" y="104.0" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" x="0" y="0" />
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                            <Layer level="BACKGROUND" textureSubLevel="2">
+                                <FontString parentKey="Number" inherits="NarciFontNumber12" justifyH="CENTER" justifyV="MIDDLE" text="0" hidden="false">
+                                    <Size x="0" y="0" />
+                                    <Anchors>
+                                        <Anchor point="TOP" relativePoint="CENTER" x="0" />
+                                    </Anchors>
+                                </FontString>
+                                <FontString inherits="NarciFontSemplicita9" justifyH="CENTER" justifyV="BOTTOM" text="RN" hidden="false" parentKey="Header">
+                                    <Size x="0" y="0" />
+                                </FontString>
+                            </Layer>
+                        </Layers>
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self.Header and self.Header:GetParent()) and (self.Header and self.Header:GetParent()).Number); if __t then self.Header:SetPoint("BOTTOM", __t, "TOP", 0, 2); end end
+        </OnLoad>
+                        </Scripts>
+                    </Button>
+                    <Frame parentKey="DominationOverlay" hidden="true" id="1" frameLevel="12">
+                        <Size x="104.0" y="104.0" />
+                        <Anchors>
+                            <Anchor point="CENTER" />
+                        </Anchors>
+                        <Layers>
+                            <Layer level="OVERLAY">
+                                <Texture file="Interface\AddOns\Narcissus\Art\Widgets\Domination\SpellIconBorder" parentKey="IconBorder" hidden="true" />
+                            </Layer>
+                            <Layer level="OVERLAY" textureSubLevel="1">
+                                <Texture parentKey="SpellIcon" hidden="true">
+                                    <Size x="52" y="52" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" />
+                                    </Anchors>
+                                </Texture>
+                                <Texture parentKey="SpellIconMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE" hidden="true">
+                                    <Size x="52" y="52" />
+                                    <Anchors>
+                                        <Anchor point="CENTER" />
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                        </Layers>
+                    </Frame>
+                    <Frame parentKey="ClassSetOverlay" hidden="true" frameLevel="12">
+                        <Size x="104.0" y="104.0" />
+                        <Anchors>
+                            <Anchor point="CENTER" />
+                        </Anchors>
+                    </Frame>
+                </Frames>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemLevelFrameMixin");
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).PlayerInfo); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -24); end end
+            self:OnLoad();
+        </OnLoad>
+                    <OnShow> self:OnShow(); </OnShow>
+                    <OnHide> self:OnHide(); </OnHide>
+                    <OnEvent> self:OnEvent(event, ...); </OnEvent>
+                </Scripts>
+            </Frame>
+            <Frame name="Narci_DetailedStatFrame" setAllPoints="true" hidden="false" Alpha="0" parentKey="DetailedStatFrame">
+                <Frames>
+                    <Frame inherits="Narci_DetailedAttributeTemplateLeft" parentKey="Primary" id="1" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Primary";
+            do local __t = (((self and self:GetParent()) and (self and self:GetParent()):GetParent()) and ((self and self:GetParent()) and (self and self:GetParent()):GetParent()).ItemLevelFrame); if __t then self:SetPoint("TOPRIGHT", __t, "BOTTOM", 0, -98); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_DetailedAttributeTemplateLeft" parentKey="Stamina" id="2" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Stamina";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Primary); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_DetailedAttributeTemplateLeft" parentKey="Damage" id="3" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Damage";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Stamina); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_DetailedAttributeTemplateLeft" parentKey="AttackSpeed" id="4" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "AttackSpeed";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Damage); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_DetailedAttributeTemplateLeft" parentKey="Power" id="5" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Power";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).AttackSpeed); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_DetailedAttributeTemplateLeft" parentKey="Regen" id="6" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Regen";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Power); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_DetailedAttributeTemplateRight" parentKey="Health" id="1" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Health";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Primary); if __t then self:SetPoint("LEFT", __t, "RIGHT", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_DetailedAttributeTemplateRight" parentKey="Armor" id="2" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Armor";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Health); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_DetailedAttributeTemplateRight" parentKey="Reduction" id="3" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Reduction";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Armor); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_DetailedAttributeTemplateRight" parentKey="Dodge" id="4" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Dodge";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Reduction); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_DetailedAttributeTemplateRight" parentKey="Parry" id="5" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Parry";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Dodge); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_DetailedAttributeTemplateRight" parentKey="Block" id="6" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Block";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Parry); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                </Frames>
+            </Frame>
+            <Frame name="Narci_RadarChartFrame" parentKey="RadarChart" inherits="Narci_StatsChartTemplate" frameLevel="10">
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciRadarChartMixin");
+            do local __t = (((self and self:GetParent()) and (self and self:GetParent()).DetailedStatFrame) and ((self and self:GetParent()) and (self and self:GetParent()).DetailedStatFrame).Regen); if __t then self:SetPoint("TOP", __t, "BOTTOMRIGHT", 0, -26); end end
+            self:OnLoad();
+        </OnLoad>
+                </Scripts>
+            </Frame>
+            <Frame inherits="Narci_DetailedAttributeTemplateLeft" parentKey="Leech" id="11" hidden="false" parent="Narci_DetailedStatFrame">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativeTo="Narci_RadarChartFrame" relativePoint="BOTTOMLEFT" x="-112" y="-26" />
+                </Anchors>
+                <Layers>
+                    <Layer level="BORDER">
+                        <Texture file="Interface\AddOns\Narcissus\Art\Widgets\RadarChart\Radar-Border" hidden="true">
+                            <TexCoords left="0" right="0.87890625" top="0.94921875" bottom="1" />
+                            <Size x="160" y="9" />
+                            <Anchors>
+                                <Anchor point="CENTER" relativePoint="TOP" x="0" y="2" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Leech";
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                </Scripts>
+            </Frame>
+            <Frame inherits="Narci_DetailedAttributeTemplateRight" parentKey="Avoidance" id="11" hidden="false" parent="Narci_DetailedStatFrame">
+                <Layers>
+                    <Layer level="BORDER">
+                        <Texture file="Interface\AddOns\Narcissus\Art\Widgets\RadarChart\Radar-Border" hidden="true">
+                            <TexCoords left="0.87890625" right="0" top="0.94921875" bottom="1" />
+                            <Size x="160" y="9" />
+                            <Anchors>
+                                <Anchor point="CENTER" relativePoint="TOP" x="0" y="2" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Avoidance";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Leech); if __t then self:SetPoint("LEFT", __t, "RIGHT", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                </Scripts>
+            </Frame>
+            <Frame inherits="Narci_DetailedAttributeTemplateLeft" parentKey="MovementSpeed" id="12" hidden="false" parent="Narci_DetailedStatFrame">
+                <Layers>
+                    <Layer level="BORDER">
+                        <Texture file="Interface\AddOns\Narcissus\Art\Widgets\RadarChart\Radar-Border" hidden="true">
+                            <TexCoords left="0" right="0.87890625" top="1" bottom="0.94921875" />
+                            <Size x="160" y="9" />
+                            <Anchors>
+                                <Anchor point="CENTER" relativePoint="BOTTOM" x="0" y="-2" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "MovementSpeed";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Leech); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                </Scripts>
+            </Frame>
+            <Frame inherits="Narci_DetailedAttributeTemplateRight" parentKey="Speed" id="12" hidden="false" parent="Narci_DetailedStatFrame">
+                <Layers>
+                    <Layer level="BORDER">
+                        <Texture file="Interface\AddOns\Narcissus\Art\Widgets\RadarChart\Radar-Border" hidden="true">
+                            <TexCoords left="0.87890625" right="0" top="1" bottom="0.94921875" />
+                            <Size x="160" y="9" />
+                            <Anchors>
+                                <Anchor point="CENTER" relativePoint="BOTTOM" x="0" y="-2" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            self.token = "Speed";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Avoidance); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                </Scripts>
+            </Frame>
+            <Frame name="Narci_ConciseStatFrame" setAllPoints="true" hidden="true" Alpha="0">
+                <Frames>
+                    <Frame inherits="Narci_AttributeTemplate" parentKey="Primary" id="1" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            do local __t = ((self.Label and self.Label:GetParent()) and (self.Label and self.Label:GetParent()).GL); if __t then self.Label:SetPoint("LEFT", __t, "LEFT", 12, 0); end end
+            do local __t = ((self.Value and self.Value:GetParent()) and (self.Value and self.Value:GetParent()).GR); if __t then self.Value:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            do local __t = ((self.ValueRating and self.ValueRating:GetParent()) and (self.ValueRating and self.ValueRating:GetParent()).Color); if __t then self.ValueRating:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            self.token = "Primary";
+            do local __t = (((self and self:GetParent()) and (self and self:GetParent()):GetParent()) and ((self and self:GetParent()) and (self and self:GetParent()):GetParent()).ItemLevelFrame); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -98); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_AttributeTemplate" parentKey="Stamina" id="2" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            do local __t = ((self.Label and self.Label:GetParent()) and (self.Label and self.Label:GetParent()).GL); if __t then self.Label:SetPoint("LEFT", __t, "LEFT", 12, 0); end end
+            do local __t = ((self.Value and self.Value:GetParent()) and (self.Value and self.Value:GetParent()).GR); if __t then self.Value:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            do local __t = ((self.ValueRating and self.ValueRating:GetParent()) and (self.ValueRating and self.ValueRating:GetParent()).Color); if __t then self.ValueRating:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            self.token = "Stamina";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Primary); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_AttributeTemplate" parentKey="Health" id="3" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            do local __t = ((self.Label and self.Label:GetParent()) and (self.Label and self.Label:GetParent()).GL); if __t then self.Label:SetPoint("LEFT", __t, "LEFT", 12, 0); end end
+            do local __t = ((self.Value and self.Value:GetParent()) and (self.Value and self.Value:GetParent()).GR); if __t then self.Value:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            do local __t = ((self.ValueRating and self.ValueRating:GetParent()) and (self.ValueRating and self.ValueRating:GetParent()).Color); if __t then self.ValueRating:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            self.token = "Health";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Stamina); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_AttributeTemplate" parentKey="Power" id="4" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            do local __t = ((self.Label and self.Label:GetParent()) and (self.Label and self.Label:GetParent()).GL); if __t then self.Label:SetPoint("LEFT", __t, "LEFT", 12, 0); end end
+            do local __t = ((self.Value and self.Value:GetParent()) and (self.Value and self.Value:GetParent()).GR); if __t then self.Value:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            do local __t = ((self.ValueRating and self.ValueRating:GetParent()) and (self.ValueRating and self.ValueRating:GetParent()).Color); if __t then self.ValueRating:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            self.token = "Power";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Health); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_AttributeTemplate" parentKey="Regen" id="5" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            do local __t = ((self.Label and self.Label:GetParent()) and (self.Label and self.Label:GetParent()).GL); if __t then self.Label:SetPoint("LEFT", __t, "LEFT", 12, 0); end end
+            do local __t = ((self.Value and self.Value:GetParent()) and (self.Value and self.Value:GetParent()).GR); if __t then self.Value:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            do local __t = ((self.ValueRating and self.ValueRating:GetParent()) and (self.ValueRating and self.ValueRating:GetParent()).Color); if __t then self.ValueRating:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            self.token = "Regen";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Power); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_AttributeTemplate" parentKey="Crit" id="7" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            do local __t = ((self.Label and self.Label:GetParent()) and (self.Label and self.Label:GetParent()).GL); if __t then self.Label:SetPoint("LEFT", __t, "LEFT", 12, 0); end end
+            do local __t = ((self.Value and self.Value:GetParent()) and (self.Value and self.Value:GetParent()).GR); if __t then self.Value:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            do local __t = ((self.ValueRating and self.ValueRating:GetParent()) and (self.ValueRating and self.ValueRating:GetParent()).Color); if __t then self.ValueRating:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            self.token = "Crit";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Regen); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -26); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_AttributeTemplate" parentKey="Haste" id="8" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            do local __t = ((self.Label and self.Label:GetParent()) and (self.Label and self.Label:GetParent()).GL); if __t then self.Label:SetPoint("LEFT", __t, "LEFT", 12, 0); end end
+            do local __t = ((self.Value and self.Value:GetParent()) and (self.Value and self.Value:GetParent()).GR); if __t then self.Value:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            do local __t = ((self.ValueRating and self.ValueRating:GetParent()) and (self.ValueRating and self.ValueRating:GetParent()).Color); if __t then self.ValueRating:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            self.token = "Haste";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Crit); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_AttributeTemplate" parentKey="Mastery" id="9" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            do local __t = ((self.Label and self.Label:GetParent()) and (self.Label and self.Label:GetParent()).GL); if __t then self.Label:SetPoint("LEFT", __t, "LEFT", 12, 0); end end
+            do local __t = ((self.Value and self.Value:GetParent()) and (self.Value and self.Value:GetParent()).GR); if __t then self.Value:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            do local __t = ((self.ValueRating and self.ValueRating:GetParent()) and (self.ValueRating and self.ValueRating:GetParent()).Color); if __t then self.ValueRating:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            self.token = "Mastery";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Haste); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_AttributeTemplate" parentKey="Versatility" id="10" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            do local __t = ((self.Label and self.Label:GetParent()) and (self.Label and self.Label:GetParent()).GL); if __t then self.Label:SetPoint("LEFT", __t, "LEFT", 12, 0); end end
+            do local __t = ((self.Value and self.Value:GetParent()) and (self.Value and self.Value:GetParent()).GR); if __t then self.Value:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            do local __t = ((self.ValueRating and self.ValueRating:GetParent()) and (self.ValueRating and self.ValueRating:GetParent()).Color); if __t then self.ValueRating:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            self.token = "Versatility";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Mastery); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_AttributeTemplate" parentKey="Leech" id="11" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            do local __t = ((self.Label and self.Label:GetParent()) and (self.Label and self.Label:GetParent()).GL); if __t then self.Label:SetPoint("LEFT", __t, "LEFT", 12, 0); end end
+            do local __t = ((self.Value and self.Value:GetParent()) and (self.Value and self.Value:GetParent()).GR); if __t then self.Value:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            do local __t = ((self.ValueRating and self.ValueRating:GetParent()) and (self.ValueRating and self.ValueRating:GetParent()).Color); if __t then self.ValueRating:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            self.token = "Leech";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Versatility); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, -26); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_AttributeTemplate" parentKey="Avoidance" id="12" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            do local __t = ((self.Label and self.Label:GetParent()) and (self.Label and self.Label:GetParent()).GL); if __t then self.Label:SetPoint("LEFT", __t, "LEFT", 12, 0); end end
+            do local __t = ((self.Value and self.Value:GetParent()) and (self.Value and self.Value:GetParent()).GR); if __t then self.Value:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            do local __t = ((self.ValueRating and self.ValueRating:GetParent()) and (self.ValueRating and self.ValueRating:GetParent()).Color); if __t then self.ValueRating:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            self.token = "Avoidance";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Leech); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                    <Frame inherits="Narci_AttributeTemplate" parentKey="Speed" id="13" hidden="false">
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciAttributeMixin");
+            do local __t = ((self.Label and self.Label:GetParent()) and (self.Label and self.Label:GetParent()).GL); if __t then self.Label:SetPoint("LEFT", __t, "LEFT", 12, 0); end end
+            do local __t = ((self.Value and self.Value:GetParent()) and (self.Value and self.Value:GetParent()).GR); if __t then self.Value:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            do local __t = ((self.ValueRating and self.ValueRating:GetParent()) and (self.ValueRating and self.ValueRating:GetParent()).Color); if __t then self.ValueRating:SetPoint("RIGHT", __t, "RIGHT", -12, 0); end end
+            self.token = "Speed";
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).Avoidance); if __t then self:SetPoint("TOP", __t, "BOTTOM", 0, 0); end end
+            self:OnLoad();
+				local delay = (self:GetID())/20;
+				self.animIn.A2:SetStartDelay(delay);
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                </Frames>
+            </Frame>
+        </Frames>
+        <Animations>
+            <AnimationGroup parentKey="animOut">
+                <Alpha parentKey="A1" fromAlpha="1" toAlpha="0" duration="0.4" order="1" />
+                <Scripts>
+                    <OnPlay>
+						self.A1:SetFromAlpha(self:GetParent():GetAlpha());
+					</OnPlay>
+                    <OnFinished>
+						self:GetParent():Hide();
+					</OnFinished>
+                </Scripts>
+            </AnimationGroup>
+        </Animations>
+        <Scripts>
+            <OnHide>
+				self.animOut:Stop();
+			</OnHide>
+        </Scripts>
+    </Frame>
+    <Frame name="Narci_Vignette" setAllPoints="true" hidden="true" Alpha="0" parentKey="Narci_Vignette" frameStrata="BACKGROUND">
+        <Layers>
+            <Layer level="OVERLAY">
+                <Texture name="Narci_VignetteRightLarge" parentKey="VignetteRight" file="Interface\AddOns\Narcissus\Art\Vignetting\Vignetting-Right">
+                    <Animations>
+                        <AnimationGroup parentKey="animIn">
+                            <Translation parentKey="Translation" offsetX="100" duration="0" order="0" />
+                            <Translation parentKey="Translation" offsetX="-100" duration="0.8" order="1" smoothing="OUT" />
+                            <Scripts>
+                                <OnPlay>
+									self:GetParent():Show();
+									Narci_Character:SetAlpha(0);
+								</OnPlay>
+                            </Scripts>
+                        </AnimationGroup>
+                    </Animations>
+                </Texture>
+                <Texture name="Narci_VignetteRightSmall" parentKey="VignetteRightSmall" file="Interface\AddOns\Narcissus\Art\Vignetting\Vignetting-Left" Alpha="0" hidden="true">
+                    <TexCoords left="1" right="0" top="0" bottom="1" />
+                    <Animations>
+                        <AnimationGroup parentKey="animIn">
+                            <Translation parentKey="Translation" offsetX="100" duration="0" order="0" />
+                            <Translation parentKey="Translation" offsetX="-100" duration="0.8" order="1" smoothing="OUT" />
+                            <Scripts>
+                                <OnPlay>
+									self:GetParent():Show()
+								</OnPlay>
+                                <OnFinished>
+
+								</OnFinished>
+                            </Scripts>
+                        </AnimationGroup>
+                    </Animations>
+                </Texture>
+                <Texture name="Narci_VignetteLeft" parentKey="VignetteLeft" file="Interface\AddOns\Narcissus\Art\Vignetting\Vignetting-Left" Alpha="0.8">
+                    <Animations>
+                        <AnimationGroup parentKey="animIn">
+                            <Translation parentKey="Translation" offsetX="-100" duration="0" order="0" />
+                            <Translation parentKey="Translation" offsetX="100" duration="0.8" order="1" smoothing="OUT" />
+                            <Scripts>
+                                <OnPlay>
+									self:GetParent():Show()
+								</OnPlay>
+                                <OnFinished>
+
+								</OnFinished>
+                            </Scripts>
+                        </AnimationGroup>
+                    </Animations>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnHide>
+				self.VignetteRight.animIn:Play();
+			</OnHide>
+        </Scripts>
+    </Frame>
+    <Frame parent="PaperDollFrame">
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciPaperDollDoubleClickTriggerMixin");
+            self:OnLoad();
+        </OnLoad>
+            <OnShow> self:OnShow(); </OnShow>
+            <OnHide> self:OnHide(); </OnHide>
+        </Scripts>
+    </Frame>
+</Ui>

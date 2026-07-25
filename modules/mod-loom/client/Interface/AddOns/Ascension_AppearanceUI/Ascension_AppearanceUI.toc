@@ -1,0 +1,25 @@
+## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFWardrobe|r
+## Notes: CoffingQuest Wardrobe (transmog collection) — nuclear rebuild 2026-07-04 (flat icon grid)
+## Author: CoffingQuest
+## Version: 2.1.0
+## Dependencies: !LoomShim
+## SavedVariables: CQWardrobeDiag
+
+# NUCLEAR REBUILD 2026-07-04: the ported Ascension AppearanceUI (AppearanceTemplates.xml,
+# AppearanceUI.xml, Appearance*Mixin.lua, Opener.lua) rendered each grid cell as a
+# DressUpModel -> grey silhouettes. It is REPLACED by CQWardrobe.lua, a clean self-contained
+# flat-icon-grid wardrobe on the same !LoomShim C_AppearanceCollection backend. The old files
+# stay on disk (unloaded) for reference; do not re-add them to this list.
+#
+# 2026-07-05: the name/icon DBs (string-parsed, compile-safe) now load HERE instead of the
+# LoomWardrobe addon, which was observed NOT loading in-game. This makes the wardrobe fully
+# self-contained. Load order is load-bearing: DBs -> ItemsAPI_CQ (defines LoomWardrobeItemsAPI)
+# -> CQWardrobe.
+db\NamesDB_CQ.lua
+db\IconsDB_CQ.lua
+db\ItemsAPI_CQ.lua
+db\IllusionsDB_CQ.lua
+db\ArmorTypeDB_CQ.lua
+db\CatalogDB_CQ.lua
+CQWardrobe.lua

@@ -1,0 +1,15 @@
+-- mod-loom — fix boot warnings: "SpellId 14752/27681 listed in `spell_group` with stack
+-- rule 3 does not share aura assigned for group 1124".
+--
+-- Group 1124 "Intellect Buffs" (stack rule 3 = EXCLUSIVE_SAME_EFFECT) includes subgroup
+-- 1085 (Divine Spirit 14752 / Prayer of Spirit 27681 / Scroll of Spirit 8112) via the
+-- upstream ACDB row (1124,-1085). CoffingQuest's spell_dbc rework changed Divine Spirit
+-- and Prayer of Spirit to percentage buffs (EffectAura 137 MOD_TOTAL_STAT_PERCENTAGE),
+-- so they no longer share the MOD_STAT(29) effect the rest of the group carries — the
+-- rule-3 same-effect check rightly rejects them.
+--
+-- Fix: drop the (1124,-1085) inclusion. Spirit-buff mutual exclusivity is untouched —
+-- group 1085 has its own stack rule 4 ("Single Spirit Buffs", highest-wins), which does
+-- not require a shared aura type. Idempotent (plain DELETE; base row will not reappear
+-- unless the acore_world base dump is re-imported, in which case this file re-applies).
+DELETE FROM `spell_group` WHERE `id` = 1124 AND `spell_id` = -1085;

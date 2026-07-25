@@ -1,0 +1,17 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="TimeUtil.lua" />
+    <Script file="FadeFrame.lua" />
+    <Script file="ItemType.lua" />
+    <Script file="NarciAPI.lua" />
+    <Script file="Processor.lua" />
+    <Script file="Color.lua" />
+    <Script file="ScrollFrame.lua" />
+    <Script file="ItemCache.lua" />
+    <Script file="TooltipParser.lua" />
+    <Script file="TransmogDataProvider.lua" />
+    <Script file="CypherEquipment.lua" />
+    <Script file="CharacterProfile.lua" />
+    <Script file="CustomChatLink.lua" />
+    <Script file="UniversalFont.lua" />
+    <Script file="Timerunning.lua" />
+</Ui>

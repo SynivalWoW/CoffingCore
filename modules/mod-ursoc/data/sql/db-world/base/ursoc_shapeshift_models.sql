@@ -1,0 +1,67 @@
+-- CoffingQuest — mod-ursoc ("Ursoc's Fury" Druid 4th tree)
+-- player_shapeshift_model entries for the Claws of Ursoc bear (Form 108).
+--
+-- Column order (matches ObjectMgr::LoadPlayerShapeshiftModels):
+--   ShapeshiftID, RaceID, CustomizationID, GenderID, ModelID
+--
+-- GenderID 2 = GENDER_NONE → the row applies to BOTH male and female of
+-- that race.  CustomizationID 255 = catch-all (any skin/hair value), so a
+-- single row per race is sufficient (the locked convention for this tree).
+--
+-- ModelID is a CreatureDisplayInfo id.  Placeholder display ids 80000-80009
+-- are reserved for the Ursoc bear variants; the orchestrator/DBC pipeline
+-- swaps in the real baked bear M2 display per race.  Until then every race
+-- renders the shared default bear (80000) so the form is always testable.
+--
+-- CoffingQuest is ARAC (all-races-all-classes) so every playable race can
+-- be a Druid and therefore needs an Ursoc bear display.  Custom races
+-- (12 Dark Iron, 18 Amani Troll, 19 Amani Exiles, 20 High Elf, 21 Mag'har)
+-- are included so they do not fall back to an invisible/0 model.
+--
+-- Run against `acore_world`.
+
+-- ============================================================================
+-- Clean up any previous entries for the Ursoc form
+-- ============================================================================
+--
+-- ============================================================================
+-- NEUTRALIZED 2026-07-02 (while moving into data/sql/db-world/base for the
+-- auto-updater) -- DO NOT RE-ENABLE THE PER-RACE INSERTS.
+-- ============================================================================
+-- The ACTIVE 4th-tree forms take their models from SpellShapeshiftForm.dbc
+-- (packed in patch-t.mpq). For that DBC fallback to win,
+-- `player_shapeshift_model` must have NO rows for ShapeshiftID 103-115 --
+-- which mod-loom's mod_loom_fixes_world.sql guarantees (it DELETEs 103-115).
+-- The per-race INSERTs below used PLACEHOLDER ModelIDs that do not resolve to
+-- real CreatureDisplayInfo rows; re-applying them would (a) fight
+-- mod_loom_fixes_world.sql and (b) show broken/invisible form models.
+-- Same treatment as the mod-arrakoa / mod-gronnwalker files (2026-06-13).
+-- The clean-up DELETE below is kept (idempotent); the INSERTs are commented
+-- out for reference only.
+-- ============================================================================
+DELETE FROM `player_shapeshift_model` WHERE `ShapeshiftID` = 108;
+
+-- ============================================================================
+-- One catch-all bear display per playable race (GenderID 2, Customization 255)
+--   80000 default bear   80001 Tauren    80002 NightElf   80003 Worgen-ish
+--   80004 Troll          80005 Orc        80006 Dwarf      80007 Human/HighElf
+--   80008 Gnome/DarkIron 80009 Undead/Forsaken
+-- (placeholder ids — real per-race bear M2 display ids injected by the
+--  orchestrator; duplicates intentionally collapse to the default bear)
+-- ============================================================================
+-- INSERT INTO `player_shapeshift_model` (`ShapeshiftID`, `RaceID`, `CustomizationID`, `GenderID`, `ModelID`) VALUES
+-- (108,  1, 255, 2, 80007),   -- Human            → bear 80007
+-- (108,  2, 255, 2, 80005),   -- Orc              → bear 80005
+-- (108,  3, 255, 2, 80006),   -- Dwarf            → bear 80006
+-- (108,  4, 255, 2, 80002),   -- Night Elf        → bear 80002
+-- (108,  5, 255, 2, 80009),   -- Undead (Forsaken)→ bear 80009
+-- (108,  6, 255, 2, 80001),   -- Tauren           → bear 80001 (classic bear)
+-- (108,  7, 255, 2, 80008),   -- Gnome            → bear 80008
+-- (108,  8, 255, 2, 80004),   -- Troll            → bear 80004
+-- (108, 10, 255, 2, 80007),   -- Blood Elf        → bear 80007
+-- (108, 11, 255, 2, 80002),   -- Draenei          → bear 80002
+-- (108, 12, 255, 2, 80008),   -- Dark Iron (custom, clone of Dwarf)
+-- (108, 18, 255, 2, 80004),   -- Amani Troll (custom, Horde)
+-- (108, 19, 255, 2, 80004),   -- Amani Exiles (custom, Alliance)
+-- (108, 20, 255, 2, 80007),   -- High Elf (custom, clone of Blood Elf)
+-- (108, 21, 255, 2, 80005);   -- Mag'har (custom, clone of Orc)

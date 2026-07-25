@@ -1,0 +1,145 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="Alert.lua" />
+    <Script file="Container.lua" />
+    <Frame name="Narci_MsgAlertContainer" frameStrata="FULLSCREEN" hidden="true">
+        <Size x="64" y="64" />
+        <Anchors>
+            <Anchor point="BOTTOMLEFT" relativeTo="UIParent" relativePoint="BOTTOMLEFT" />
+        </Anchors>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture file="Interface\AddOns\Narcissus\Art\Modules\MsgAlert\CornerLight" parentKey="CornerLight" alpha="0">
+                    <Size x="512" y="388" />
+                    <Anchors>
+                        <Anchor point="BOTTOMLEFT" relativePoint="BOTTOMLEFT" />
+                    </Anchors>
+                    <Animations>
+                        <AnimationGroup parentKey="FadeIn">
+                            <Alpha fromAlpha="0" toAlpha="1" duration="0.5" order="1" />
+                        </AnimationGroup>
+                        <AnimationGroup parentKey="FadeOut">
+                            <Alpha fromAlpha="1" toAlpha="0" duration="1" order="1" />
+                        </AnimationGroup>
+                    </Animations>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button parentKey="MsgButton" hidden="true" registerForClicks="LeftButtonUp, RightButtonUp">
+                <Size x="149" y="60" />
+                <Anchors>
+                    <Anchor point="BOTTOMLEFT" x="16" y="16" />
+                </Anchors>
+                <Layers>
+                    <Layer level="OVERLAY">
+                        <FontString inherits="NarciFontMedium12" justifyH="LEFT" justifyV="TOP" parentKey="Sender" text="">
+                            <Size x="0" y="0" />
+                            <Color r="0.98" g="0.95" b="0.78" />
+                            <Anchors>
+                                <Anchor point="BOTTOMLEFT" relativePoint="LEFT" x="52" y="2" />
+                            </Anchors>
+                        </FontString>
+                        <FontString inherits="NarciFontMedium12" justifyH="LEFT" justifyV="TOP" parentKey="Message" text="" maxLines="1">
+                            <Size x="0" y="0" />
+                            <Color r="1" g="1" b="1" />
+                            <Anchors>
+                                <Anchor point="TOPLEFT" relativePoint="LEFT" x="52" y="-2" />
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <Cooldown parentKey="ProgressRing" hideCountdownNumbers="true">
+                        <Size x="42" y="42" />
+                        <Anchors>
+                            <Anchor point="CENTER" relativePoint="LEFT" x="30" />
+                        </Anchors>
+                        <Scripts>
+                            </Scripts>
+                    </Cooldown>
+                    <Frame parentKey="ExtraFrame" hidden="true" Alpha="0">
+                        <Anchors>
+                            <Anchor point="TOPLEFT" />
+                            <Anchor point="BOTTOMRIGHT" />
+                        </Anchors>
+                        <Layers>
+                            <Layer level="BACKGROUND">
+                                <Texture parentKey="Left" file="Interface\AddOns\Narcissus\Art\Modules\MsgAlert\Popup">
+                                    <Size x="42" y="85" />
+                                    <TexCoords left="0" right="0.25" top="0" bottom="0.5" />
+                                    <Anchors>
+                                        <Anchor point="LEFT" relativePoint="LEFT" x="-10" y="-2" />
+                                    </Anchors>
+                                </Texture>
+                                <Texture parentKey="Center" file="Interface\AddOns\Narcissus\Art\Modules\MsgAlert\Popup">
+                                    <Size x="85" y="85" />
+                                    <TexCoords left="0.25" right="0.75" top="0" bottom="0.5" />
+                                </Texture>
+                                <Texture parentKey="Right" file="Interface\AddOns\Narcissus\Art\Modules\MsgAlert\Popup">
+                                    <Size x="42" y="85" />
+                                    <TexCoords left="0.75" right="1" top="0" bottom="0.5" />
+                                </Texture>
+                            </Layer>
+                        </Layers>
+                        <Frames>
+                            <Button parentKey="CloseButton" registerForClicks="LeftButtonUp, RightButtonUp" Alpha="0.5">
+                                <Size x="24" y="24" />
+                                <Anchors>
+                                    <Anchor point="CENTER" relativePoint="TOPRIGHT" x="-14" y="-14" />
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="OVERLAY">
+                                        <Texture parentKey="Icon" file="Interface\AddOns\Narcissus\Art\Modules\MsgAlert\Popup">
+                                            <Size x="20" y="20" />
+                                            <TexCoords left="0.25" right="0.375" top="0.5" bottom="0.625" />
+                                            <Anchors>
+                                                <Anchor point="CENTER" />
+                                            </Anchors>
+                                        </Texture>
+                                    </Layer>
+                                </Layers>
+                            </Button>
+                        </Frames>
+                        <Scripts>
+                            <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self.Center and self.Center:GetParent()) and (self.Center and self.Center:GetParent()).Left); if __t then self.Center:SetPoint("LEFT", __t, "RIGHT", 0, 0); end end
+            do local __t = ((self.Right and self.Right:GetParent()) and (self.Right and self.Right:GetParent()).Center); if __t then self.Right:SetPoint("LEFT", __t, "RIGHT", 0, 0); end end
+        </OnLoad>
+                        </Scripts>
+                    </Frame>
+                </Frames>
+                <Animations>
+                    <AnimationGroup parentKey="FlyUp">
+                        <Translation offsetY="-8" duration="0" order="1" />
+                        <Translation offsetY="8" duration="0.32" order="2" smoothing="OUT" />
+                    </AnimationGroup>
+                </Animations>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciMsgAlertMixin");
+            self:OnLoad();
+        </OnLoad>
+                    <OnEnter> self:OnEnter(motion); </OnEnter>
+                    <OnLeave> self:OnLeave(motion); </OnLeave>
+                    <OnShow> self:OnShow(); </OnShow>
+                    <OnHide> self:OnHide(); </OnHide>
+                    <OnMouseDown> self:OnMouseDown(button); </OnMouseDown>
+                    <OnMouseUp> self:OnMouseUp(button); </OnMouseUp>
+                    <OnClick> self:OnClick(button, down); </OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciMsgAlertContainerMixin");
+            self:OnLoad();
+        </OnLoad>
+            <OnEvent> self:OnEvent(event, ...); </OnEvent>
+            <OnShow> self:OnShow(); </OnShow>
+            <OnHide> self:OnHide(); </OnHide>
+        </Scripts>
+    </Frame>
+</Ui>

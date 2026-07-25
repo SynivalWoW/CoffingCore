@@ -1,0 +1,43 @@
+-- CoffingQuest — mod-huntmaster
+-- Hidden helper spell DBC requirements.  Reference only — these IDs
+-- must be added to Spell.dbc via the user's add_huntmaster_talents.py
+-- generator before the corresponding capstones will function.
+--
+-- ============================================================
+-- 202079  Tracker's Instinct R3 — pet hit bonus
+--   Attributes:       0x10 (hidden helper)
+--   DurationIndex:    21   (-1 / permanent)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        57   (MOD_HIT_CHANCE)
+--   BasePoints1:      5    (6%, stored as n-1)
+--   TargetA1:         1    (SELF / pet)
+--
+-- 202080  Survivalist's Edge R2 — flat crit bonus
+--   Attributes:       0x10
+--   DurationIndex:    21
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        14   (MOD_CRIT_PCT)
+--   BasePoints1:      2    (3%, stored as n-1)
+--   TargetA1:         1    (SELF)
+--
+-- 202081  Keen Senses R5 — armor penetration on physical
+--   Attributes:       0x10
+--   DurationIndex:    21
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        93   (MOD_TARGET_RESISTANCE — negative reduces armor)
+--   BasePoints1:      -5   (armor ignore percentage)
+--   EffectMiscValue1: 1    (armor / SPELL_SCHOOL_MASK_NORMAL)
+--   TargetA1:         1    (SELF)
+--
+-- 202082  Bestial Bond R2 — pet armor mirror
+--   Attributes:       0x10
+--   DurationIndex:    21   (-1 / permanent; controlled by periodic re-cast)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        22   (MOD_RESISTANCE — flat armor)
+--   BasePoints1:      0    (set by caster from CalculatePct(playerArmor, 15))
+--   EffectMiscValue1: 1    (armor / SPELL_SCHOOL_MASK_NORMAL)
+--   TargetA1:         1    (SELF / pet)
+--
+-- ============================================================
+-- No INSERT statements required — pure DBC additions.
+-- ============================================================

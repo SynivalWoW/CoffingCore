@@ -1,0 +1,48 @@
+#
+# LoomParagon — graph rebuild config
+# Copy to:  <server>/etc/modules/  (or merge into mod_synival_paragon.conf)
+# Then set the LEGACY module off to avoid double XP interception:
+#     Paragon.Enable = 0
+#
+
+[worldserver]
+
+# Master switch for the rebuilt (graph + Rune Embers) systems.
+LoomParagon.Enable = 1
+
+# Post-max-level XP required to mint one Rune Ember.
+LoomParagon.XPPerEmber = 500000
+
+# Default spendable-ember capacity for new characters.
+LoomParagon.EmberCapacity = 120
+
+# Starting / refund-floor ember pool (matches the Design System's 48).
+LoomParagon.StartEmbers = 48
+
+# Percent chance for a bonus Rune Ember on a creature kill at max level (0 disables).
+LoomParagon.KillEmberChance = 5
+
+# How often (ms) the server re-applies board stats for characters whose board
+# changed (dirty-flag reconcile). Lower = snappier; higher = lighter.
+LoomParagon.ReapplyPollMs = 2000
+
+########################################################################
+# PRESTIGE  (.cparagon prestige)
+########################################################################
+# Lifetime Rune Embers required to prestige.
+LoomParagon.PrestigeMinEmbers = 100
+# Maximum prestige tiers (also caps the awarded title index).
+LoomParagon.PrestigeMaxTiers = 10
+# Ember capacity gained per prestige (permanent reward).
+LoomParagon.PrestigeCapBonus = 10
+
+########################################################################
+# GUILD HUB  (Curator NPC entry 99011)
+########################################################################
+LoomParagon.GuildHub.Enable = 1
+# Max upgrade tier per track.
+LoomParagon.GuildHub.MaxTier = 5
+# Hours between guild dividend mailings.
+LoomParagon.GuildHub.RewardIntervalHours = 6
+# Base gold (copper) per dividend, before per-tier bonuses (100000 = 10g).
+LoomParagon.GuildHub.BaseGoldCopper = 100000

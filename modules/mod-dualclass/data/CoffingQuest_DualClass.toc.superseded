@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: CoffingQuest Dual-Class Display
+## Notes: Displays dual-class combo names on the character panel and tooltips. CoffingQuest server-side companion required.
+## Author: Ink
+## Version: 1.0.0
+## SavedVariables:
+
+CoffingQuest_DualClass.lua

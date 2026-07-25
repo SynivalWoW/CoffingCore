@@ -1,0 +1,11 @@
+## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFAdvancement Grid|r
+## Notes: Ascension-style Character Advancement node grid (Stage 3+4: live data + learn/unlearn)
+## Dependencies: !LoomShim
+
+Atlas.lua
+Pool.lua
+Layout.lua
+Branch.lua
+Node.lua
+Grid.lua

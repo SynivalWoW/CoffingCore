@@ -1,0 +1,4 @@
+## Interface: 30300
+## Title: CoffingQuest Item Affixes
+## Notes: Shows server-rolled prefix/suffix + tier on looted gear tooltips (mod-loom-loot).
+CoffingQuest_ItemAffixes.lua

@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFResources For Custom UI|r
+## Notes: Displays floating Rage and Energy bars which can be customized.
+## DefaultState: disabled
+## SavedVariables: AscensionResourcesDB
+
+Core.lua

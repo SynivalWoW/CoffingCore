@@ -1,0 +1,15 @@
+## Interface: 30300
+## Title: |cffd4af37CQAdmin|r |cff7a8794v0.2.1|r
+## Notes: CoffingQuest GM command console - a CQ-skinned remake of AzerothAdmin (Morpheus titles, 3-logo splash, CQ-Admins category, full stock command tabs, per-command param forms, chat-return capture). 0.2.1: GM-gated [Learn]/[Unlearn] links on spell-link system lines incl. manual .lookup spell (native spell link click = normal tooltip; AzerothAdmin's auto-learn click hijack retired).
+## Author: CoffingQuest
+## Version: 0.2.1
+## SavedVariables: CQAdminDB
+## OptionalDeps: Loom
+
+CQAdmin.lua
+Data.lua
+Render.lua
+ParamForm.lua
+Frame.xml
+Splash.lua
+ServerInfo.lua

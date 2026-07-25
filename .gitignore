@@ -1,0 +1,191 @@
+#
+# AzerothCore
+#
+
+.cache
+/conf/*
+!/conf/dist
+/modules/*
+!/modules/*.md
+!/modules/*.sh
+!/modules/CMakeLists.txt
+!/modules/*.h
+!/modules/*.cmake
+/build*/
+/var/*
+!/var/build/.gitkeep
+!/var/ccache/.gitkeep
+/env/dist/*
+!/env/dist/.gitkeep
+/env/user/*
+/.env*
+/apps/joiner
+/deps/deno
+/data/sql/custom/*
+/src/server/scripts/Custom/*
+!/src/server/scripts/Custom/README.md
+
+/*.override.yml
+/*.override.yaml
+
+!.gitkeep
+
+# default build directory if not specified by CMAKE configuration
+/out/*
+
+#
+#Generic
+#
+
+.directory
+.mailmap
+*.orig
+*.rej
+*~
+.hg/
+*.kdev*
+.DS_Store
+CMakeLists.txt.user
+*.bak
+*.patch
+*.diff
+*.REMOTE.*
+*.BACKUP.*
+*.BASE.*
+*.LOCAL.*
+
+#
+# Claude
+#
+.claude/worktrees
+.claude/settings.local.json
+.claude/plans/**
+
+#
+# IDE & other software
+#
+/.settings/
+/.externalToolBuilders/*
+/.vs
+/out
+# exclude in all levels
+nbproject/
+.sync.ffs_db
+*.kate-swp
+.browse.VC*
+.idea
+cmake-build-*/*
+coverage-report/
+.vs
+
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+#
+# Eclipse
+#
+*.pydevproject
+.metadata
+.gradle
+tmp/
+*.tmp
+*.swp
+*~.nib
+local.properties
+.settings/
+.loadpath
+.project
+.cproject
+
+# vcpkg integration
+/vcpkg/
+/vcpkg-ports/
+
+
+# ==================
+#
+#  CUSTOM
+#
+#  put below your custom ignore rules
+#  for example , if you want to include a
+#  module directly in repositoryyou can do:
+#
+#  !modules/yourmodule
+#
+# ==================
+.cache
+compile_commands.json
+
+# CoffingQuest: the modules below are maintained in this repository. Most
+# upstream modules keep their own nested Git repositories; do not unignore
+# those here. Generated exports and editor backup files remain excluded.
+!/modules/mod-arrakoa/
+!/modules/mod-arrakoa/**
+!/modules/mod-ascendance/
+!/modules/mod-ascendance/**
+!/modules/mod-autobalance/
+!/modules/mod-autobalance/**
+!/modules/mod-autolearn-skills/
+!/modules/mod-autolearn-skills/**
+!/modules/mod-carnage/
+!/modules/mod-carnage/**
+!/modules/mod-clancentaur/
+!/modules/mod-clancentaur/**
+!/modules/mod-devastation/
+!/modules/mod-devastation/**
+!/modules/mod-dualclass/
+!/modules/mod-dualclass/**
+!/modules/mod-elune/
+!/modules/mod-elune/**
+!/modules/mod-evoker/
+!/modules/mod-evoker/**
+!/modules/mod-faction-free/
+!/modules/mod-faction-free/**
+!/modules/mod-feralheart/
+!/modules/mod-feralheart/**
+!/modules/mod-gronnwalker/
+!/modules/mod-gronnwalker/**
+!/modules/mod-huntmaster/
+!/modules/mod-huntmaster/**
+!/modules/mod-lichbane/
+!/modules/mod-lichbane/**
+!/modules/mod-loom/
+!/modules/mod-loom/**
+!/modules/mod-loom-guild/
+!/modules/mod-loom-guild/**
+!/modules/mod-loom-loot/
+!/modules/mod-loom-loot/**
+!/modules/mod-loom-openworld-flying/
+!/modules/mod-loom-openworld-flying/**
+!/modules/mod-loom-paragon/
+!/modules/mod-loom-paragon/**
+!/modules/mod-loom-stronghold/
+!/modules/mod-loom-stronghold/**
+!/modules/mod-loom-vigil/
+!/modules/mod-loom-vigil/**
+!/modules/mod-mawsworn/
+!/modules/mod-mawsworn/**
+!/modules/mod-nemesis-system/
+!/modules/mod-nemesis-system/**
+!/modules/mod-npc-enchanter/
+!/modules/mod-npc-enchanter/**
+!/modules/mod-shared-professions/
+!/modules/mod-shared-professions/**
+!/modules/mod-torment/
+!/modules/mod-torment/**
+!/modules/mod-ursoc/
+!/modules/mod-ursoc/**
+!/modules/mod-voidbrute/
+!/modules/mod-voidbrute/**
+!/modules/mod-windsaber/
+!/modules/mod-windsaber/**
+
+# CoffingQuest generated files and local backups.
+/modules/mod-dualclass/data/gen_out/
+/modules/**/*.bak
+/modules/**/*.preascension-bak
+/modules/**/*.premaster-bak
+/modules/**/*.pyc

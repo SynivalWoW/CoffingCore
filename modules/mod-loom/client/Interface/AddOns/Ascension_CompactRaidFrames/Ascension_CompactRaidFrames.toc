@@ -1,0 +1,12 @@
+﻿## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFCompact Raid Frames|r
+## Notes: Compact Raid Frame UI
+## Author: Ascension Team
+## LoadOnDemand: 0
+## Version: 1.0.0
+
+CompactRaidFrameReservationManager.lua
+CompactRaidFrameContainer.xml
+CompactRaidFrameManager.xml
+
+

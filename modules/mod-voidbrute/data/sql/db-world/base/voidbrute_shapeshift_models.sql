@@ -1,0 +1,77 @@
+-- CoffingQuest — mod-voidbrute
+-- player_shapeshift_model entries for the Void Brute form (ShapeshiftID 115).
+--
+-- The Void Brute is the Warlock's Void Form: a Cat-template feral that KEEPS
+-- mana.  Unlike the Windsaber (which fans out into per-color cat variants),
+-- the Void Brute uses ONE void-corrupted creature display per race/gender so
+-- every Warlock looks like the same dread silhouette.  GenderID 2 = GENDER_NONE
+-- applies the row to BOTH male and female of that race.
+--
+-- ModelID values 80010-80019 are PLACEHOLDER CreatureDisplayInfo ids.  The
+-- orchestrator may remap these to the real baked void-brute display ids once
+-- the M2 is imported; until then they point at staged placeholders so the
+-- form resolves to a visible model instead of the default invisible/2.0 fail.
+--
+-- CoffingQuest is ARAC (all-races-all-classes), so a Warlock can be any race;
+-- a generic fallback row (RaceID 0 is not valid, so we cover the common
+-- Warlock races explicitly and add a 255-customization default per race).
+--
+-- Run against `acore_world`.
+
+-- ============================================================================
+-- Clean up any previous entries for the Void Brute form
+-- ============================================================================
+--
+-- ============================================================================
+-- NEUTRALIZED 2026-07-02 (while moving into data/sql/db-world/base for the
+-- auto-updater) -- DO NOT RE-ENABLE THE PER-RACE INSERTS.
+-- ============================================================================
+-- The ACTIVE 4th-tree forms take their models from SpellShapeshiftForm.dbc
+-- (packed in patch-t.mpq). For that DBC fallback to win,
+-- `player_shapeshift_model` must have NO rows for ShapeshiftID 103-115 --
+-- which mod-loom's mod_loom_fixes_world.sql guarantees (it DELETEs 103-115).
+-- The per-race INSERTs below used PLACEHOLDER ModelIDs that do not resolve to
+-- real CreatureDisplayInfo rows; re-applying them would (a) fight
+-- mod_loom_fixes_world.sql and (b) show broken/invisible form models.
+-- Same treatment as the mod-arrakoa / mod-gronnwalker files (2026-06-13).
+-- The clean-up DELETE below is kept (idempotent); the INSERTs are commented
+-- out for reference only.
+-- ============================================================================
+DELETE FROM `player_shapeshift_model` WHERE `ShapeshiftID` = 115;
+
+-- ============================================================================
+-- One void display per race (GenderID 2 = both genders).
+-- CustomizationID 0 row + 255 default row per race so the lookup never misses.
+-- ============================================================================
+-- INSERT INTO `player_shapeshift_model`
+--     (`ShapeshiftID`, `RaceID`, `CustomizationID`, `GenderID`, `ModelID`) VALUES
+-- -- Human (1)
+-- (115, 1,  0, 2, 80010),
+-- (115, 1, 255, 2, 80010),
+-- -- Orc (2)
+-- (115, 2,  0, 2, 80011),
+-- (115, 2, 255, 2, 80011),
+-- -- Dwarf (3)
+-- (115, 3,  0, 2, 80010),
+-- (115, 3, 255, 2, 80010),
+-- -- Night Elf (4)
+-- (115, 4,  0, 2, 80012),
+-- (115, 4, 255, 2, 80012),
+-- -- Undead (5)
+-- (115, 5,  0, 2, 80013),
+-- (115, 5, 255, 2, 80013),
+-- -- Tauren (6)
+-- (115, 6,  0, 2, 80014),
+-- (115, 6, 255, 2, 80014),
+-- -- Gnome (7)
+-- (115, 7,  0, 2, 80010),
+-- (115, 7, 255, 2, 80010),
+-- -- Troll (8)
+-- (115, 8,  0, 2, 80015),
+-- (115, 8, 255, 2, 80015),
+-- -- Blood Elf (10)
+-- (115, 10, 0, 2, 80012),
+-- (115, 10, 255, 2, 80012),
+-- -- Draenei (11)
+-- (115, 11, 0, 2, 80016),
+-- (115, 11, 255, 2, 80016);

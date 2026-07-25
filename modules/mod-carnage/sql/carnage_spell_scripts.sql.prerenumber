@@ -1,0 +1,95 @@
+-- CoffingQuest — mod-carnage
+-- spell_script_names bindings: attach each Carnage spell ID to its
+-- C++ SpellScript/AuraScript class.  REQUIRED — without these rows the
+-- module's scripts never run (RegisterSpellScript only registers the
+-- loader; the spell_id -> ScriptName link lives in this table).
+--
+-- Multi-rank passives bind every rank to the one shared script (the
+-- script scales its effect from the rank's BasePoints at runtime).
+--
+-- Run against `acore_world`.
+
+DELETE FROM `spell_script_names` WHERE `spell_id` IN
+(
+    -- Core
+    201001, 201002, 201003, 201004, 201005, 201006, 201008, 201009, 201010,
+    -- Rampage Mastery (all ranks)
+    201311, 201312, 201313,
+    -- Capstones / passives
+    201121, 201122,
+    201131, 201132, 201133,
+    201181, 201182,
+    201221, 201222, 201223, 201224, 201225,
+    201007,
+    201241, 201242, 201243,
+    201271, 201272, 201273,
+    201301, 201302, 201303,
+    201073,
+    201075,
+    201251, 201252,
+    201161, 201162,
+    201321, 201322, 201323
+);
+
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+-- ===== Core (Carnage_core.cpp) =====
+(201001, 'spell_cg_form'),
+(201002, 'spell_cg_rending_claws'),       -- SpellScript half
+(201002, 'spell_cg_rending_claws_aura'),  -- AuraScript half (bleed tick tracker)
+(201003, 'spell_cg_bloodlust_frenzy'),
+(201004, 'spell_cg_frenzy_buff'),
+(201005, 'spell_cg_eviscerating_maul'),
+(201006, 'spell_cg_blood_frenzy'),
+(201008, 'spell_cg_bloodbath'),
+(201009, 'spell_cg_warlords_command'),
+(201010, 'spell_cg_primal_rampage'),
+-- Rampage Mastery (201311-201313) — marker aura, all ranks
+(201311, 'spell_cg_rampage_mastery'),
+(201312, 'spell_cg_rampage_mastery'),
+(201313, 'spell_cg_rampage_mastery'),
+
+-- ===== Capstones / passives (Carnage_capstones.cpp) =====
+-- Scent of Blood (201121-201122)
+(201121, 'spell_cg_scent_of_blood'),
+(201122, 'spell_cg_scent_of_blood'),
+-- Deep Wounds (201131-201133)
+(201131, 'spell_cg_deep_wounds'),
+(201132, 'spell_cg_deep_wounds'),
+(201133, 'spell_cg_deep_wounds'),
+-- Battle Instincts (201181-201182)
+(201181, 'spell_cg_battle_instincts'),
+(201182, 'spell_cg_battle_instincts'),
+-- Seismic Impact (201221-201225)
+(201221, 'spell_cg_seismic_impact'),
+(201222, 'spell_cg_seismic_impact'),
+(201223, 'spell_cg_seismic_impact'),
+(201224, 'spell_cg_seismic_impact'),
+(201225, 'spell_cg_seismic_impact'),
+-- Aftershock (201007) — single-rank capstone
+(201007, 'spell_cg_aftershock'),
+-- Sanguine Fortitude (201241-201243)
+(201241, 'spell_cg_sanguine_fortitude'),
+(201242, 'spell_cg_sanguine_fortitude'),
+(201243, 'spell_cg_sanguine_fortitude'),
+-- Unending Fury (201271-201273)
+(201271, 'spell_cg_unending_fury'),
+(201272, 'spell_cg_unending_fury'),
+(201273, 'spell_cg_unending_fury'),
+-- Undying Rage (201301-201303)
+(201301, 'spell_cg_undying_rage'),
+(201302, 'spell_cg_undying_rage'),
+(201303, 'spell_cg_undying_rage'),
+-- Mortal Wounds debuff (201073) — hidden helper
+(201073, 'spell_cg_mortal_wounds_debuff'),
+-- Blood Shield absorb (201075) — hidden helper
+(201075, 'spell_cg_blood_shield_absorb'),
+-- Crimson Rend (201251-201252) — marker aura
+(201251, 'spell_cg_crimson_rend'),
+(201252, 'spell_cg_crimson_rend'),
+-- Taste for Blood (201161-201162) — marker aura
+(201161, 'spell_cg_taste_for_blood'),
+(201162, 'spell_cg_taste_for_blood'),
+-- Apex Predator (201321-201323) — marker aura
+(201321, 'spell_cg_apex_predator'),
+(201322, 'spell_cg_apex_predator'),
+(201323, 'spell_cg_apex_predator');

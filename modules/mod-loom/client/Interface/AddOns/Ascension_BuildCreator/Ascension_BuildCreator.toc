@@ -1,0 +1,11 @@
+﻿## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFBuild Creator|r
+## Notes: Hero Architect UI
+## Author: Ascension Team
+## LoadOnDemand: 1
+## Version: 1.0
+## SavedVariables: BuildCreatorSaved
+
+BuildEditor\BuildEditorTemplates.xml
+BuildCreatorTemplates.xml
+BuildCreator.xml

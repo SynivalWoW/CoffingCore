@@ -1,0 +1,68 @@
+-- CoffingQuest — mod-lichbane
+-- player_shapeshift_model entries for the Warlich Form (Form 113).
+--
+-- The Warlich is a frost-and-shadow lich caster (Moonkin-template): one
+-- display per race, so the form reads correctly for every race that can be
+-- a Death Knight.  Because CoffingQuest runs ARAC (all-races-all-classes),
+-- all player races are covered.  GenderID 2 = GENDER_NONE applies the same
+-- model to both genders (swap to per-gender rows later if gendered art is
+-- authored).
+--
+-- ModelID values are PLACEHOLDER CreatureDisplayInfo IDs in the reserved
+-- 80022-80033 block (distinct from Windsaber 80000-80004 and Ascendant
+-- 80010-80021).  Replace each with the real Warlich CreatureDisplayInfo id
+-- once the models are imported; the ShapeshiftID/RaceID/GenderID keys stay
+-- fixed so nothing else has to change.
+--
+-- Run against `acore_world`.
+
+-- ============================================================================
+-- Clean up any previous entries for the Warlich form
+-- ============================================================================
+--
+-- ============================================================================
+-- NEUTRALIZED 2026-07-02 (while moving into data/sql/db-world/base for the
+-- auto-updater) -- DO NOT RE-ENABLE THE PER-RACE INSERTS.
+-- ============================================================================
+-- The ACTIVE 4th-tree forms take their models from SpellShapeshiftForm.dbc
+-- (packed in patch-t.mpq). For that DBC fallback to win,
+-- `player_shapeshift_model` must have NO rows for ShapeshiftID 103-115 --
+-- which mod-loom's mod_loom_fixes_world.sql guarantees (it DELETEs 103-115).
+-- The per-race INSERTs below used PLACEHOLDER ModelIDs that do not resolve to
+-- real CreatureDisplayInfo rows; re-applying them would (a) fight
+-- mod_loom_fixes_world.sql and (b) show broken/invisible form models.
+-- Same treatment as the mod-arrakoa / mod-gronnwalker files (2026-06-13).
+-- The clean-up DELETE below is kept (idempotent); the INSERTs are commented
+-- out for reference only.
+-- ============================================================================
+DELETE FROM `player_shapeshift_model` WHERE `ShapeshiftID` = 113;
+
+-- ============================================================================
+-- One Warlich display per race (CustomizationID 0 = appearance-agnostic,
+-- GenderID 2 = both genders).
+--   Race  1 Human          -> 80022
+--   Race  2 Orc            -> 80023
+--   Race  3 Dwarf          -> 80024
+--   Race  4 Night Elf      -> 80025
+--   Race  5 Undead         -> 80026
+--   Race  6 Tauren         -> 80027
+--   Race  7 Gnome          -> 80028
+--   Race  8 Troll          -> 80029
+--   Race  9 Goblin         -> 80032
+--   Race 10 Blood Elf      -> 80030
+--   Race 11 Draenei        -> 80031
+--   Race 12 Dark Iron/etc. -> 80033 (custom-race fallback)
+-- ============================================================================
+-- INSERT INTO `player_shapeshift_model` (`ShapeshiftID`, `RaceID`, `CustomizationID`, `GenderID`, `ModelID`) VALUES
+-- (113,  1, 0, 2, 80022),   -- Human     -> Warlich
+-- (113,  2, 0, 2, 80023),   -- Orc       -> Warlich
+-- (113,  3, 0, 2, 80024),   -- Dwarf     -> Warlich
+-- (113,  4, 0, 2, 80025),   -- Night Elf -> Warlich
+-- (113,  5, 0, 2, 80026),   -- Undead    -> Warlich
+-- (113,  6, 0, 2, 80027),   -- Tauren    -> Warlich
+-- (113,  7, 0, 2, 80028),   -- Gnome     -> Warlich
+-- (113,  8, 0, 2, 80029),   -- Troll     -> Warlich
+-- (113,  9, 0, 2, 80032),   -- Goblin    -> Warlich
+-- (113, 10, 0, 2, 80030),   -- Blood Elf -> Warlich
+-- (113, 11, 0, 2, 80031),   -- Draenei   -> Warlich
+-- (113, 12, 0, 2, 80033);   -- Custom    -> Warlich (fallback)

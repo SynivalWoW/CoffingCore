@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: CoffingQuest Trader Emporium
+## Notes: Ser Coffington's Trader Emporium — buy cosmetic appearances, weapons, and weapon illusions with Coins + Soul-Shards. Bought cosmetics land in your Wardrobe / Illusions collection. Embeds in the Loom Hub.
+## OptionalDeps: !LoomShim, LoomHub, Loom
+CoffingQuest_Emporium.lua
+BazaarNames.lua

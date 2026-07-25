@@ -1,0 +1,42 @@
+## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFUI|r
+## Notes: Legacy main UI
+## SavedVariables: AscensionUI_DB, AscensionUILDBIconDB
+## SavedVariablesPerCharacter: AscensionUI_CDB
+## Dependencies: Ascension_Collections
+
+libs\libs.xml
+
+Shared\ButtonTemplates.lua
+Shared\HybridScrollFrame.lua
+Shared\IconSelector.lua
+
+Shared\Client_LocalizationStuff.lua
+
+util.lua
+
+AscensionUI.lua
+
+# DeathRecap\DeathRecap.lua
+# DeathRecap\DeathRecapEntry.lua
+# DeathRecap\DeathRecapFrame.lua
+
+CharacterAdvancement\CASpecListMixin.lua
+
+
+# VanityStore\VanityStore.lua
+
+# PathToAscensionHooks.lua
+# Tutorials\Tutorials.lua
+
+# SkillTree\SkillTree.lua
+
+# Gossips\GossipTimerMixin.lua
+# Gossips\gossipShared.lua
+# Gossips\PrestigeMode.lua
+# Gossips\Lottery.lua
+# Gossips\SkillCard.lua
+# Gossips\CallBoard.lua
+
+# BuildCreatorHelp\SelectionMenuTemplates.lua
+# BuildCreatorHelp\BuildCreatorHelpFreepick.lua

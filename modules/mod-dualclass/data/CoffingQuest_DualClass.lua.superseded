@@ -1,0 +1,112 @@
+--[[
+    CoffingQuest_DualClass.lua
+    Tier 2 display layer — client addon (NOT server-side).
+
+    Shadows the global UnitClass() so every FrameXML surface that queries
+    it (character panel, tooltips, party/raid frames, most addons that
+    call the API correctly) shows the dual-class combo name instead of
+    the base class.
+
+    IMPORTANT — scope limitation, stated plainly, not glossed over:
+    This catches anything that calls UnitClass() through the Lua API.
+    It does NOT guarantee coverage of:
+      - Combat log text (may resolve class server-side / via a separate
+        code path baked into CombatLog_Object_TokenizedText or similar)
+      - /who results (server-generated list, not a client Lua call)
+      - Raid frame addons that cache UnitClass() results once at login
+        instead of querying live (some do this for performance)
+    These are UNVERIFIED without in-client testing on your exact addon
+    stack. Flagging rather than asserting full coverage.
+
+    Server sync: the addon requests the player's dual-class combo name
+    via an addon message on ADDON_LOADED / PLAYER_LOGIN, since the client
+    has no native knowledge of the acore_characters dualclass_character
+    table. The server-side AddonMessage handler for this is
+    DualClassAddonComm.cpp (see server src/).
+]]--
+
+local ADDON_PREFIX = "CQDualClass"
+local playerDualClassName = nil     -- combo name, e.g. "Battlemage"
+local playerBaseClass = nil         -- e.g. "MAGE" (token form)
+local dualClassActive = false
+
+local frame = CreateFrame("Frame")
+frame:RegisterEvent("ADDON_LOADED")
+frame:RegisterEvent("PLAYER_LOGIN")
+frame:RegisterEvent("CHAT_MSG_ADDON")
+
+-- ---------------------------------------------------------------------
+-- Shadow UnitClass()
+-- Signature per 3.3.5a API: UnitClass("unit") -> localizedClassName, englishClassToken
+-- We only override the LOCALIZED name (first return) for the player unit
+-- when dual-class is active. The englishClassToken (2nd return) is left
+-- UNTOUCHED intentionally — many addons branch logic on the token (e.g.
+-- "MAGE" == token to pick spell icons), and rewriting that would break
+-- addon compatibility far beyond just display. This is a deliberate
+-- scope limit, not an oversight.
+-- ---------------------------------------------------------------------
+local _origUnitClass = UnitClass
+
+UnitClass = function(unit)
+    local localizedClass, classToken = _origUnitClass(unit)
+
+    if dualClassActive and playerDualClassName and (unit == "player" or UnitIsUnit(unit, "player")) then
+        return playerDualClassName, classToken
+    end
+
+    return localizedClass, classToken
+end
+
+-- ---------------------------------------------------------------------
+-- Event handling
+-- ---------------------------------------------------------------------
+frame:SetScript("OnEvent", function(self, event, ...)
+    if event == "ADDON_LOADED" then
+        local addonName = ...
+        if addonName == "CoffingQuest_DualClass" then
+            -- Register addon comm prefix (client -> server handshake).
+            if RegisterAddonMessagePrefix then
+                RegisterAddonMessagePrefix(ADDON_PREFIX)
+            end
+        end
+    elseif event == "PLAYER_LOGIN" then
+        -- Request current dual-class state from server. Server responds
+        -- via CHAT_MSG_ADDON on the same prefix with a pipe-delimited
+        -- payload: "STATE|<0 or 1>|<comboName or NONE>"
+        SendAddonMessage(ADDON_PREFIX, "REQUEST_STATE", "WHISPER", UnitName("player"))
+    elseif event == "CHAT_MSG_ADDON" then
+        local prefix, message, channel, sender = ...
+        if prefix ~= ADDON_PREFIX then
+            return
+        end
+        if sender ~= UnitName("player") then
+            return -- only trust our own server-authoritative whisper
+        end
+
+        local msgType, arg1, arg2 = strsplit("|", message)
+        if msgType == "STATE" then
+            dualClassActive = (arg1 == "1")
+            playerDualClassName = (arg2 ~= "NONE") and arg2 or nil
+
+            -- Force a refresh of the character panel if it's currently open,
+            -- since it may have already cached the old class name on open.
+            if CharacterFrame and CharacterFrame:IsShown() then
+                if PaperDollFrame_SetLevel then
+                    PaperDollFrame_SetLevel()
+                end
+            end
+        end
+    end
+end)
+
+-- ---------------------------------------------------------------------
+-- Slash command for manual state check / debug
+-- ---------------------------------------------------------------------
+SLASH_CQDUALCLASS1 = "/dualclass"
+SlashCmdList["CQDUALCLASS"] = function(msg)
+    if dualClassActive then
+        DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[Dual-Class]|r Active: " .. tostring(playerDualClassName))
+    else
+        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[Dual-Class]|r No active dual class.")
+    end
+end

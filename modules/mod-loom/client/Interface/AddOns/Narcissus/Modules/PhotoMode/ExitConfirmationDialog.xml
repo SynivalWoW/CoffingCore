@@ -1,0 +1,287 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Button name="NarciExitConfirmationButtonTemplate" virtual="true">
+        <Layers>
+            <Layer level="BORDER">
+                <Texture setAllPoints="true" parentKey="Highlight" hidden="true" Alpha="0">
+                    <Color r="1" g="1" b="1" a="0.05" />
+                </Texture>
+                <Texture setAllPoints="true" parentKey="Pushed" hidden="true">
+                    <Color r="1" g="1" b="1" a="0.1" />
+                </Texture>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnEnter>
+				UIFrameFadeIn(self.Highlight, 0.12, self.Highlight:GetAlpha(), 1);
+			</OnEnter>
+            <OnLeave>
+				UIFrameFadeOut(self.Highlight, 0.2, self.Highlight:GetAlpha(), 0);
+			</OnLeave>
+            <OnDoubleClick>
+				return;
+			</OnDoubleClick>
+            <OnMouseDown>
+				self.Pushed:Show();
+			</OnMouseDown>
+            <OnMouseUp>
+				self.Pushed:Hide();
+			</OnMouseUp>
+        </Scripts>
+    </Button>
+    <Frame name="Narci_ExitConfirmationDialog" frameStrata="TOOLTIP" hidden="true" scale="1" Alpha="0">
+        <Size x="208" y="56" />
+        <Anchors>
+            <Anchor point="CENTER" relativeTo="UIParent" relativePoint="CENTER" y="15" />
+        </Anchors>
+        <Layers>
+            <Layer level="BACKGROUND" textureSubLevel="1">
+                <Texture setAllPoints="true" parentKey="FullScreenBlack">
+                    <Color r="0" g="0" b="0" a="0.4" />
+                    <Anchors>
+                        <Anchor point="TOPLEFT" relativeTo="UIParent" relativePoint="TOPLEFT" />
+                        <Anchor point="BOTTOMRIGHT" relativeTo="UIParent" relativePoint="BOTTOMRIGHT" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Frame parentKey="Background" frameLevel="6">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativePoint="TOPLEFT" />
+                    <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" />
+                </Anchors>
+                <Layers>
+                    <Layer level="BACKGROUND" textureSubLevel="3">
+                        <Texture setAllPoints="true" parentKey="Bound">
+                            <Color r="1" g="1" b="1" a="1" />
+                            <Gradient orientation="VERTICAL">
+                                <MaxColor a="0.8" r="0.1" g="0.1" b="0.1" />
+                                <MinColor a="1" r="0.2431" g="0.0706" b="0.0706" />
+                            </Gradient>
+                            <Anchors>
+                                <Anchor point="TOPLEFT" relativePoint="TOPLEFT" x="0" y="0" />
+                                <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" x="0" y="-24" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                    <Layer level="BACKGROUND" textureSubLevel="2">
+                        <Texture setAllPoints="true" parentKey="Border">
+                            <Color r="0" g="0" b="0" a="0.6" />
+                        </Texture>
+                    </Layer>
+                    <Layer level="ARTWORK">
+                        <Texture setAllPoints="true" parentKey="Gradient1">
+                            <Color r="0.2" g="0.2" b="0.2" a="1" />
+                            <Gradient orientation="VERTICAL">
+                                <MaxColor a="0" r="1" g="1" b="1" />
+                                <MinColor a="1" r="1" g="1" b="1" />
+                            </Gradient>
+                            <Anchors>
+                                <Anchor point="TOPLEFT" relativePoint="BOTTOMLEFT" x="0" y="1" />
+                                <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" x="0" y="-1" />
+                            </Anchors>
+                        </Texture>
+                        <Texture setAllPoints="true" parentKey="NarciCQ_r16">
+                            <Color r="0.2" g="0.2" b="0.2" a="1" />
+                        </Texture>
+                        <Texture setAllPoints="true">
+                            <Color r="0" g="0" b="0" a="1" />
+                            <Gradient orientation="VERTICAL">
+                                <MinColor a="0.5" r="1" g="1" b="1" />
+                                <MaxColor a="0" r="1" g="1" b="1" />
+                            </Gradient>
+                            <Anchors>
+                                <Anchor point="TOPLEFT" relativePoint="BOTTOMLEFT" x="0" y="10" />
+                                <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" x="0" y="0" />
+                            </Anchors>
+                        </Texture>
+                        <Texture setAllPoints="true">
+                            <Color r="1" g="1" b="1" a="1" />
+                            <Gradient orientation="VERTICAL">
+                                <MaxColor a="0.25" r="1" g="1" b="1" />
+                                <MinColor a="0" r="1" g="1" b="1" />
+                            </Gradient>
+                            <Anchors>
+                                <Anchor point="TOPLEFT" relativePoint="TOPLEFT" x="0" y="0" />
+                                <Anchor point="BOTTOMRIGHT" relativePoint="TOPRIGHT" x="0" y="-2" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                    <Layer level="OVERLAY">
+                        <Texture setAllPoints="true" parentKey="Divider">
+                            <Size y="1" />
+                            <Color r="0" g="0" b="0" a="0.8" />
+                            <Anchors>
+                                <Anchor point="BOTTOMLEFT" relativePoint="BOTTOMLEFT" x="2" y="0" />
+                                <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" x="-2" y="0" />
+                            </Anchors>
+                        </Texture>
+                        <Texture setAllPoints="true" parentKey="ButtonBackdrop">
+                            <Color r="0.16" g="0.16" b="0.16" a="1" />
+                            <Anchors>
+                                <Anchor point="TOPLEFT" relativePoint="BOTTOMLEFT" x="2" y="0" />
+                                <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" x="-2" y="-22" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                    <Layer level="OVERLAY" textureSubLevel="2">
+                        <Texture setAllPoints="true" parentKey="NarciCQ_r17">
+                            <Color r="0" g="0" b="0" a="1" />
+                            <Gradient orientation="VERTICAL">
+                                <MaxColor a="0.6" r="0" g="0" b="0" />
+                                <MinColor a="0" r="0" g="0" b="0" />
+                            </Gradient>
+                        </Texture>
+                        <Texture setAllPoints="true" parentKey="NarciCQ_r18">
+                            <Color r="0" g="0" b="0" a="1" />
+                            <Gradient orientation="VERTICAL">
+                                <MinColor a="0.6" r="0" g="0" b="0" />
+                                <MaxColor a="0" r="0" g="0" b="0" />
+                            </Gradient>
+                        </Texture>
+                        <Texture setAllPoints="true" parentKey="NarciCQ_r19">
+                            <Color r="0" g="0" b="0" a="1" />
+                            <Gradient orientation="HORIZONTAL">
+                                <MinColor a="0.6" r="0" g="0" b="0" />
+                                <MaxColor a="0" r="0" g="0" b="0" />
+                            </Gradient>
+                        </Texture>
+                        <Texture setAllPoints="true" parentKey="NarciCQ_r20">
+                            <Color r="0" g="0" b="0" a="1" />
+                            <Gradient orientation="HORIZONTAL">
+                                <MinColor a="0.8" r="0" g="0" b="0" />
+                                <MaxColor a="0" r="0" g="0" b="0" />
+                            </Gradient>
+                        </Texture>
+                        <Texture setAllPoints="true" parentKey="NarciCQ_r21">
+                            <Color r="0" g="0" b="0" a="1" />
+                            <Gradient orientation="HORIZONTAL">
+                                <MaxColor a="0.6" r="0" g="0" b="0" />
+                                <MinColor a="0" r="0" g="0" b="0" />
+                            </Gradient>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Animations>
+                    <AnimationGroup parentKey="scaleIn">
+                        <Scale scaleX="0.5" scaleY="0.5" duration="0" order="1" />
+                        <Scale scaleX="2.1" scaleY="2.1" duration="0.15" order="2" />
+                        <Scale scaleX="0.952" scaleY="0.952" duration="0.15" order="3" />
+                        <Scripts>
+                            <OnFinished>
+								local frame = self:GetParent():GetParent().HiddenFrame;
+								UIFrameFadeIn(frame, 0.12, 0, 1);
+							</OnFinished>
+                        </Scripts>
+                    </AnimationGroup>
+                </Animations>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self.Border and self.Border:GetParent()) and (self.Border and self.Border:GetParent()).Bound); if __t then self.Border:SetPoint("TOPLEFT", __t, "TOPLEFT", -1, 1); end end
+            do local __t = ((self.Border and self.Border:GetParent()) and (self.Border and self.Border:GetParent()).Bound); if __t then self.Border:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 1, -1); end end
+            do local __t = ((self.NarciCQ_r16 and self.NarciCQ_r16:GetParent()) and (self.NarciCQ_r16 and self.NarciCQ_r16:GetParent()).Gradient1); if __t then self.NarciCQ_r16:SetPoint("TOPLEFT", __t, "BOTTOMLEFT", 0, 0); end end
+            do local __t = ((self.NarciCQ_r16 and self.NarciCQ_r16:GetParent()) and (self.NarciCQ_r16 and self.NarciCQ_r16:GetParent()).Bound); if __t then self.NarciCQ_r16:SetPoint("BOTTOMRIGHT", __t, "BOTTOMRIGHT", 0, 0); end end
+            do local __t = ((self.NarciCQ_r17 and self.NarciCQ_r17:GetParent()) and (self.NarciCQ_r17 and self.NarciCQ_r17:GetParent()).ButtonBackdrop); if __t then self.NarciCQ_r17:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.NarciCQ_r17 and self.NarciCQ_r17:GetParent()) and (self.NarciCQ_r17 and self.NarciCQ_r17:GetParent()).ButtonBackdrop); if __t then self.NarciCQ_r17:SetPoint("BOTTOMRIGHT", __t, "TOPRIGHT", 0, -6); end end
+            do local __t = ((self.NarciCQ_r18 and self.NarciCQ_r18:GetParent()) and (self.NarciCQ_r18 and self.NarciCQ_r18:GetParent()).ButtonBackdrop); if __t then self.NarciCQ_r18:SetPoint("BOTTOMLEFT", __t, "BOTTOMLEFT", 0, 0); end end
+            do local __t = ((self.NarciCQ_r18 and self.NarciCQ_r18:GetParent()) and (self.NarciCQ_r18 and self.NarciCQ_r18:GetParent()).ButtonBackdrop); if __t then self.NarciCQ_r18:SetPoint("TOPRIGHT", __t, "TOPRIGHT", 0, 6); end end
+            do local __t = ((self.NarciCQ_r19 and self.NarciCQ_r19:GetParent()) and (self.NarciCQ_r19 and self.NarciCQ_r19:GetParent()).ButtonBackdrop); if __t then self.NarciCQ_r19:SetPoint("TOPLEFT", __t, "TOPLEFT", 0, 0); end end
+            do local __t = ((self.NarciCQ_r19 and self.NarciCQ_r19:GetParent()) and (self.NarciCQ_r19 and self.NarciCQ_r19:GetParent()).ButtonBackdrop); if __t then self.NarciCQ_r19:SetPoint("BOTTOMRIGHT", __t, "BOTTOMLEFT", 8, 0); end end
+            do local __t = ((self.NarciCQ_r20 and self.NarciCQ_r20:GetParent()) and (self.NarciCQ_r20 and self.NarciCQ_r20:GetParent()).ButtonBackdrop); if __t then self.NarciCQ_r20:SetPoint("TOPLEFT", __t, "TOP", 0, 0); end end
+            do local __t = ((self.NarciCQ_r20 and self.NarciCQ_r20:GetParent()) and (self.NarciCQ_r20 and self.NarciCQ_r20:GetParent()).ButtonBackdrop); if __t then self.NarciCQ_r20:SetPoint("BOTTOMRIGHT", __t, "BOTTOM", 12, 0); end end
+            do local __t = ((self.NarciCQ_r21 and self.NarciCQ_r21:GetParent()) and (self.NarciCQ_r21 and self.NarciCQ_r21:GetParent()).ButtonBackdrop); if __t then self.NarciCQ_r21:SetPoint("TOPRIGHT", __t, "TOPRIGHT", 0, 0); end end
+            do local __t = ((self.NarciCQ_r21 and self.NarciCQ_r21:GetParent()) and (self.NarciCQ_r21 and self.NarciCQ_r21:GetParent()).ButtonBackdrop); if __t then self.NarciCQ_r21:SetPoint("BOTTOMLEFT", __t, "BOTTOMRIGHT", -8, 0); end end
+        </OnLoad>
+                </Scripts>
+            </Frame>
+            <Button inherits="NarciExitConfirmationButtonTemplate" parentKey="Confirm" frameLevel="7">
+                <Anchors>
+                    <Anchor point="TOPRIGHT" relativePoint="BOTTOM" />
+                    <Anchor point="BOTTOMLEFT" relativePoint="BOTTOMLEFT" x="2" y="-22" />
+                </Anchors>
+                <Layers>
+                    <Layer level="ARTWORK">
+					</Layer>
+                </Layers>
+                <Scripts>
+                    <OnClick>
+						Narci.showExitConfirm = false;
+						if Narci.isActive then
+							Narci_Open();
+							NarciAPI_FadeFrame(self:GetParent(), 0.15, "OUT");
+						end
+					</OnClick>
+                </Scripts>
+            </Button>
+            <Button inherits="NarciExitConfirmationButtonTemplate" parentKey="Cancel" frameLevel="7">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativePoint="BOTTOM" />
+                    <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" x="-2" y="-22" />
+                </Anchors>
+                <Layers>
+				</Layers>
+                <Scripts>
+                    <OnShow>
+
+					</OnShow>
+                    <OnClick>
+						NarciAPI_FadeFrame(self:GetParent(), 0.15, "OUT");
+					</OnClick>
+                </Scripts>
+            </Button>
+            <Frame parentKey="HiddenFrame" Alpha="0" frameLevel="8">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativePoint="TOPLEFT" />
+                    <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" />
+                </Anchors>
+                <Layers>
+                    <Layer level="OVERLAY">
+                        <FontString inherits="NarciFontMedium12" justifyH="CENTER" justifyV="MIDDLE" parentKey="Label1" text="">
+                            <Size x="100" y="0" />
+                        </FontString>
+                        <FontString inherits="NarciFontMedium12" justifyH="CENTER" justifyV="MIDDLE" parentKey="Label2" text="">
+                            <Size x="100" y="0" />
+                        </FontString>
+                        <FontString inherits="NarciFontMedium12" justifyH="CENTER" justifyV="MIDDLE" parentKey="Text" text="Are you sure you want leave?">
+                            <Size x="180" y="30" />
+                            <Color r="0.88" g="0.88" b="0.88" />
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            do local __t = (((self.Label1 and self.Label1:GetParent()) and (self.Label1 and self.Label1:GetParent()):GetParent()) and ((self.Label1 and self.Label1:GetParent()) and (self.Label1 and self.Label1:GetParent()):GetParent()).Confirm); if __t then self.Label1:SetPoint("CENTER", __t, "CENTER", 0, 0); end end
+            do local __t = (((self.Label2 and self.Label2:GetParent()) and (self.Label2 and self.Label2:GetParent()):GetParent()) and ((self.Label2 and self.Label2:GetParent()) and (self.Label2 and self.Label2:GetParent()):GetParent()).Cancel); if __t then self.Label2:SetPoint("CENTER", __t, "CENTER", 0, 0); end end
+            do local __t = ((self.Text and self.Text:GetParent()) and (self.Text and self.Text:GetParent()):GetParent()); if __t then self.Text:SetPoint("CENTER", __t, "CENTER", 0, 0); end end
+            self.Label1:SetText(Narci.L["Exit Confirmation Leave"]);
+						self.Label2:SetText(Narci.L["Exit Confirmation Cancel"]);
+						self.Text:SetText(Narci.L["Exit Confirmation Texts"]);
+						self.Label2:SetTextColor(0.72, 0.72, 0.72);
+        </OnLoad>
+                </Scripts>
+            </Frame>
+        </Frames>
+        <Scripts>
+            <OnLoad>
+				local function OnSize(self)
+					local d = NarciAPI.GetPixelForWidget(self, 2);
+					self.Background.Border:SetPoint("TOPLEFT", self.Background.Bound, "TOPLEFT", -d, d);
+					self.Background.Border:SetPoint("BOTTOMRIGHT", self.Background.Bound, "BOTTOMRIGHT", d, -d);
+					self.Background.Divider:SetHeight(d);
+				end
+				self.OnSize = OnSize;
+			</OnLoad>
+            <OnShow>
+				PlaySound(138528, "SFX");
+				self.OnSize(self);
+				self.HiddenFrame:SetAlpha(0);
+				self.Background.scaleIn:Play();
+			</OnShow>
+            <OnSizeChanged>
+				self.OnSize(self);
+			</OnSizeChanged>
+        </Scripts>
+    </Frame>
+</Ui>

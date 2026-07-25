@@ -1,0 +1,152 @@
+<Ui xmlns="http:/www.blizzard.com/wow/ui/">
+    <Frame name="ModernShopFrame" parent="UIParent" toplevel="true" enableMouse="true" hidden="true" frameStrata="DIALOG">
+        <Size x="900" y="600"/>
+        <Anchors>
+            <Anchor point="CENTER"/>
+        </Anchors>
+
+        <Scripts>
+            <OnLoad>
+                self:SetMovable(true)
+                self:RegisterForDrag("LeftButton")
+                self:SetScript("OnDragStart", self.StartMoving)
+                self:SetScript("OnDragStop", self.StopMovingOrSizing)
+            </OnLoad>
+        </Scripts>
+
+        <!-- LAYER: BACKGROUND (bottommost) -->
+        <!-- CoffingQuest restyle: the original Ascension/Ebonhold "Interface/Shop/*"
+             atlas files do not exist on this client (missing BLP = solid green), so
+             every chrome piece is rebuilt from solid colors + stock Blizzard art.
+             Palette: gold ffc94a accents over a near-black fill. Layout unchanged. -->
+        <Layers>
+            <Layer level="BACKGROUND">
+             <!-- Frame Creation -->
+                <!-- Horizontal Top Bar -->
+                <Texture name="ModernShopHorizontalFrameBar">
+                    <Size x="850" y="24"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="50" y="0"/>
+                    </Anchors>
+                    <Color r="0.05" g="0.05" b="0.07" a="0.92"/>
+                </Texture>
+                <!-- Horizontal Bar Below Top Bar -->
+                <Texture name="ModernShopHorizontalFrameBar2">
+                    <Size x="846" y="30"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="50" y="-22"/>
+                    </Anchors>
+                    <Color r="0.05" g="0.05" b="0.07" a="0.92"/>
+                </Texture>
+                <!-- Fix up for "corners" around icon circle -->
+                <Texture name="ModernShopHorizontalCircleFix">
+                    <Size x="8" y="6"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="3" y="-45"/>
+                    </Anchors>
+                    <Color r="0.05" g="0.05" b="0.07" a="0.92"/>
+                </Texture>
+                <!-- Fix up for "corners" around icon circle -->
+                <Texture name="ModernShopHorizontalCircleFix2">
+                    <Size x="15" y="11"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="40" y="-43"/>
+                    </Anchors>
+                    <Color r="0.05" g="0.05" b="0.07" a="0.92"/>
+                </Texture>
+                <!-- Horizontal Bar Div between top & middle (gold accent) -->
+                <Texture name="ModernShopHorizontalFrameBar3">
+                    <Size x="892" y="4"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="4" y="-50"/>
+                    </Anchors>
+                    <Color r="1.0" g="0.788" b="0.29" a="0.85"/>
+                </Texture>
+                <!-- Horizontal Bottom Bar (gold accent) -->
+                <Texture name="ModernShopHorizontalFrameBar4">
+                    <Size x="900" y="6"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="0" y="-594"/>
+                    </Anchors>
+                    <Color r="1.0" g="0.788" b="0.29" a="0.85"/>
+                </Texture>
+                <!--Vertical Bar 1 (gold accent)-->
+                <Texture name="ModernShopVerticalFrameBar">
+                    <Size x="4" y="568"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="0" y="-34"/>
+                    </Anchors>
+                    <Color r="1.0" g="0.788" b="0.29" a="0.85"/>
+                </Texture>
+                <!--Vertical Bar 2 (gold accent)-->
+                <Texture name="ModernShopVerticalFrameBar2">
+                    <Size x="4" y="546"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="200" y="-54"/>
+                    </Anchors>
+                    <Color r="1.0" g="0.788" b="0.29" a="0.85"/>
+                </Texture>
+                <!--Vertical Bar 3 (gold accent)-->
+                <Texture name="ModernShopVerticalFrameBar3">
+                    <Size x="4" y="600"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="896" y="0"/>
+                    </Anchors>
+                    <Color r="1.0" g="0.788" b="0.29" a="0.85"/>
+                </Texture>
+            <!-- End Frame Creation -->
+            <!-- Start Categories Frame Creation -->
+                <!-- Background (stock dark dialog backing) -->
+                <Texture name="ModernShopCategoriesBackground" file="Interface\DialogFrame\UI-DialogBox-Background">
+                    <Size x="196" y="540"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="4" y="-54"/>
+                    </Anchors>
+                </Texture>
+            <!-- End Categories Frame Creation -->
+            <!-- Start Entries Frame Creation -->
+                <!-- Background (stock dark dialog backing) -->
+                <Texture name="ModernShopEntriesBackground" file="Interface\DialogFrame\UI-DialogBox-Background">
+                    <Size x="692" y="540"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="204" y="-54"/>
+                    </Anchors>
+                </Texture>
+            <!-- End Entries Frame Creation -->
+            </Layer>
+
+
+        <!-- LAYER: ARTWORK (middle) -->
+
+            <!-- Circle Portrait Background (border) -->
+            <Layer level="ARTWORK">
+                <Texture name="ModernShopPortraitBorder" file="Interface\Buttons\UI-Quickslot2">
+                    <Size x="64" y="64"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="-5" y="12"/>
+                    </Anchors>
+                </Texture>
+            </Layer>
+
+        <!-- LAYER: OVERLAY (topmost) -->
+            <Layer level="OVERLAY">
+                <!-- Shop Icon -->
+                <Texture name="ModernShopPortraitIcon" file="Interface\Icons\INV_Misc_Coin_01">
+                    <Size x="38" y="38"/>
+                    <Anchors>
+                        <Anchor point="CENTER" relativeTo="ModernShopPortraitBorder" relativePoint="CENTER" x="-2" y="-2"/>
+                    </Anchors>
+                    <TexCoords left="0.07" right="0.93" top="0.07" bottom="0.93"/>
+                </Texture>
+
+
+                <!-- Close Button -->
+                <Button name="ModernShopCloseButton" inherits="UIPanelCloseButton" parent="ModernShopFrame">
+                    <Anchors>
+                        <Anchor point="TOPRIGHT" x="-6" y="-6"/>
+                    </Anchors>
+                </Button>
+            </Layer>
+        </Layers>
+    </Frame>
+</Ui>

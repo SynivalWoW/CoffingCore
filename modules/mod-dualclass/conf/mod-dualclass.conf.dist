@@ -1,0 +1,127 @@
+#
+# mod-dualclass.conf.dist
+# Copy this to mod-dualclass.conf in your worldserver conf directory and
+# rename/edit as needed. AzerothCore's conf loader picks up *.conf from
+# the configured conf dir; .dist files are templates, not live config.
+#
+
+[worldserver]
+
+###################################################################################################
+# DUALCLASS SETTINGS
+#
+#    DualClass.Enable
+#        Description: Master on/off switch for the entire mod-dualclass module.
+#        Default:     1 (enabled)
+
+DualClass.Enable = 1
+
+#
+#    DualClass.ProximityTickMs
+#        Description: Interval in milliseconds between 500yd proximity buff
+#                      scan ticks. Lower = more responsive buff application/
+#                      falloff, higher server cost at scale. Locked at 3000
+#                      per design confirmation — change only if you have
+#                      re-tested server load with many dual-classed players
+#                      online simultaneously.
+#        Default:     3000
+
+DualClass.ProximityTickMs = 3000
+
+#
+#    DualClass.ProximityRadiusYards
+#        Description: Radius in yards for the combo buff proximity scan.
+#        Default:     500
+
+DualClass.ProximityRadiusYards = 500
+
+#
+#    DualClass.CacheExportPath
+#        Description: Filesystem path (relative to worldserver working
+#                      directory, or absolute) where dualclass_cache.lua is
+#                      written for the character-select GlueXML patch to
+#                      consume. Directory must exist and be writable by the
+#                      worldserver process — it will NOT be auto-created.
+#        Default:     "dualclass_export/dualclass_cache.lua"
+
+DualClass.CacheExportPath = "dualclass_export/dualclass_cache.lua"
+
+#
+#    DualClass.CacheExportIntervalMs
+#        Description: How often (ms) the character-select display cache is
+#                      re-exported to disk. Does not affect in-game display
+#                      (title/UnitClass shadow are live) — only affects how
+#                      quickly a NEW or CHANGED dual-class assignment shows
+#                      up on the character select screen for that player's
+#                      next login. A `.dualclass exportcache` GM command
+#                      (if wired to TriggerDualClassCacheExportNow) forces
+#                      an immediate export.
+#        Default:     300000 (5 minutes)
+
+DualClass.CacheExportIntervalMs = 300000
+
+###################################################################################################
+
+###################################################################################################
+# DUAL-CLASS ACTIVATION (player-facing unlock)
+#
+#    Until 2026-07-17 the only way to obtain a dual class was the GM command `.dualclass set`
+#    (SEC_GAMEMASTER) — so no player could ever get one. These keys drive the player-facing
+#    unlock, which is gated on ATTUNEMENT.
+#
+#    DualClass.Gate.Enable
+#        Description: Enable the attunement gate + the player-facing activation path.
+#        Default:     1
+#
+#    DualClass.Gate.AttunePct
+#        Description: Percent of the player's CLASS-USABLE attunable items that must be fully
+#                     attuned before Dual-Class can be activated.
+#
+#                     This reads Loom::Attunement::GetGatePct (mod-loom), whose denominator is
+#                     the GATE catalog — attunable items at/above Loom.Attunement.Gate.QualityFloor
+#                     / .IlvlFloor that the player's class can equip. It is NOT the raw attunable
+#                     set (~39,340 items server-wide), which at 50% would be ~19,670 attunes.
+#
+#                     TUNE THIS AGAINST A LIVE NUMBER. mod-loom logs the real gate-eligible total
+#                     at first use ("attunement GATE catalog built — N gate-eligible items");
+#                     pick the threshold once you have seen N.
+#        Default:     50.0
+#
+#    DualClass.Activation.Enable
+#        Description: Master switch for performing an activation. ACTIVATION IS DESTRUCTIVE BY
+#                     DESIGN — it wipes ALL of the character's attunements, resets its completed
+#                     quests, and resets it to level 1 (a prestige-style reset that explicitly does
+#                     NOT count as a real prestige: it does not bump the account's prestige rank).
+#                     Reputations and currencies are KEPT.
+#
+#                     Every activation is snapshotted to `dualclass_activation_log` FIRST — that
+#                     table is the only undo path. Set this to 0 to hard-disable activation without
+#                     touching the gate.
+#        Default:     1
+#
+
+DualClass.Gate.Enable = 1
+DualClass.Gate.AttunePct = 50.0
+DualClass.Activation.Enable = 1
+
+###################################################################################################
+
+###################################################################################################
+# CREATION-TIME DUAL-CLASS (pick from level 1)
+#
+#    The character-creation (glue) screen can't reach the server in 3.3.5 (no file I/O,
+#    no addon comm), so the "dual-class from level 1" choice is made in-world: an
+#    auto-popup the first time a fresh, low-level character enters the world, plus a
+#    permanent Loom Hub entry (CoffingQuest_DualClass addon -> "PICK:<class>"). This is
+#    a FREE pick, NOT the destructive attunement-gated activation above (no wipe/reset).
+#
+#    DualClass.Creation.MaxLevel
+#        Description: Highest character level at which the free creation-time dual-class
+#                     pick is allowed. 1 = strictly at creation; a small window (default
+#                     10) is forgiving of a dismissed popup / a few early kills. Beyond
+#                     this level, dual-class is earned through the attunement gate above.
+#        Default:     10
+
+DualClass.Creation.MaxLevel = 10
+
+###################################################################################################

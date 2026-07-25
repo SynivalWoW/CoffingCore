@@ -1,0 +1,195 @@
+/*
+ * CoffingQuest — mod-windsaber
+ * Windsaber 4th talent tree for Druid (AzerothCore WotLK 3.3.5a).
+ *
+ * Shared header: spell-ID enums, NPC entries, WindsaberMgr singleton.
+ *
+ * Hidden helper spells (200070-200079) require DBC entries.  See
+ * sql/windsaber_helpers.sql for the canonical effect specifications
+ * that must be added to Spell.dbc via the user's add_windsaber_dbc.py
+ * generator before this module will function correctly.
+ */
+
+#pragma once
+
+#include "ObjectGuid.h"
+#include "Pet.h"
+#include "Player.h"
+#include "ScriptMgr.h"
+#include "SpellAuraEffects.h"
+#include "SpellAuras.h"
+#include "SpellMgr.h"
+#include "SpellScript.h"
+#include "SpellScriptLoader.h"
+#include "Group.h"
+#include "CellImpl.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
+
+#include <unordered_map>
+
+// ============================================================
+//  Spell IDs
+// ============================================================
+enum WindsaberSpells
+{
+    // --- Core abilities ---
+    WS_SPELL_FORM                  = 200001,
+    WS_SPELL_WINDSTRIKE            = 200002,
+    WS_SPELL_GALE_FORCE            = 200003,  // passive proc
+    WS_SPELL_GALE_FORCE_BUFF       = 200004,  // stacking buff
+    WS_SPELL_ZEPHYR_RUSH           = 200005,
+    WS_SPELL_WINDFURY_CLAWS        = 200006,  // imbue
+    WS_SPELL_ELEMENTAL_CONVERGENCE = 200007,
+    WS_SPELL_VORTEX                = 200008,
+    WS_SPELL_STORM_SURGE           = 200009,  // capstone
+
+    // --- Triggered proc spells ---
+    WS_SPELL_WINDFURY_ATTACK       = 200060,
+
+    // --- Final-rank capstone spell IDs (talent passives) ---
+    WS_SPELL_RAZOR_WIND_R5         = 200105,
+    WS_SPELL_PRIMAL_GUST_R3        = 200113,
+    WS_SPELL_FERAL_SWIFT_R2        = 200122,
+    WS_SPELL_HOWLING_WINDS_R3      = 200133,
+    WS_SPELL_NATURAL_INSTINCT_R3   = 200143,
+    WS_SPELL_TEMPEST_FURY_R5       = 200155,
+    WS_SPELL_SAVAGE_GUSTS_R2       = 200162,
+    WS_SPELL_EYE_OF_STORM_R3       = 200173,
+    WS_SPELL_SHREDDING_GALE_R2     = 200182,
+    WS_SPELL_TYPHOON_SLASH_R5      = 200195,
+    WS_SPELL_PRIMAL_TEMPEST_R2     = 200202,
+    WS_SPELL_STORMS_EMBRACE_R3     = 200213,
+    WS_SPELL_MAELSTROM_PROWESS_R2  = 200222,
+    WS_SPELL_CYCLONE_FURY_R3       = 200233,
+    WS_SPELL_GUST_BARRIER_R2       = 200242,
+    WS_SPELL_STORMCALLER_R5        = 200255,
+    WS_SPELL_WINDS_FAVOR_R2        = 200262,
+    WS_SPELL_WINDBORNE_AGI_R3      = 200273,
+    WS_SPELL_RELENTLESS_GALE_R3    = 200283,
+    WS_SPELL_ETERNAL_TEMPEST_R3    = 200293,
+    WS_SPELL_WIND_WALKER_R2        = 200302,
+    WS_SPELL_TEMPEST_MASTERY_R3    = 200313,
+    WS_SPELL_EYE_HURRICANE_R2      = 200322,
+    WS_SPELL_STORM_CHARGED_R3      = 200333,
+
+    // --- Hidden helper spells (require DBC entries) ---
+    // 200070: Howling Winds haste buff (5% melee+ranged haste, 8s)
+    WS_SPELL_HOWLING_WINDS_BUFF    = 200070,
+    // 200071: Shredding Gale armor sunder debuff (4-8% armor, 10s)
+    WS_SPELL_SHREDDING_GALE_DEBUFF = 200071,
+    // 200072: Typhoon Slash cleave damage (AoE, 5yd)
+    WS_SPELL_TYPHOON_CLEAVE        = 200072,
+    // 200073: Cyclone Fury crit buff (next 3 melee crits, 10s)
+    WS_SPELL_CYCLONE_FURY_BUFF     = 200073,
+    // 200074: Gust Barrier absorb shield (8s, 5% AP)
+    WS_SPELL_GUST_BARRIER_SHIELD   = 200074,
+    // 200075: Eye of the Hurricane damage-reduction aura (during Storm Surge)
+    WS_SPELL_EYE_HURRICANE_DR      = 200075,
+    // 200076: Eternal Tempest haste-per-stack (mirror of Gale Force buff)
+    WS_SPELL_ETERNAL_TEMPEST_HASTE = 200076,
+    // 200077: Vortex pull tick (1s amplitude, 4 ticks)
+    WS_SPELL_VORTEX_PULL           = 200077,
+    // 200078: Reference for Starfall State Visual (Blizzard spell 65630)
+    WS_SPELL_STARFALL_VISUAL       = 65630,
+    // 200079: Maelstrom Prowess marker (informational; logic lives in C++)
+    WS_SPELL_MAELSTROM_MARKER      = 200079,
+};
+
+// ============================================================
+//  WindsaberMgr — Per-player state singleton
+// ============================================================
+class WindsaberMgr
+{
+public:
+    static WindsaberMgr* instance()
+    {
+        static WindsaberMgr inst;
+        return &inst;
+    }
+
+    // -- Gale Force empower: next Nature ability is instant/free/+20% --
+    void SetGaleEmpower(ObjectGuid guid, bool active)
+    {
+        if (active) _galeEmpower[guid] = true;
+        else        _galeEmpower.erase(guid);
+    }
+    bool HasGaleEmpower(ObjectGuid guid) const
+    {
+        auto it = _galeEmpower.find(guid);
+        return it != _galeEmpower.end() && it->second;
+    }
+
+    // -- Savage Gusts R2 chain depth (so chains terminate) --
+    uint8 GetChainDepth(ObjectGuid guid) const
+    {
+        auto it = _chainDepth.find(guid);
+        return it == _chainDepth.end() ? 0 : it->second;
+    }
+    void SetChainDepth(ObjectGuid guid, uint8 d)
+    {
+        if (d == 0) _chainDepth.erase(guid);
+        else        _chainDepth[guid] = d;
+    }
+
+    // -- Cyclone Fury: remaining buffed melee attacks (max 3) --
+    uint8 GetCycloneCharges(ObjectGuid guid) const
+    {
+        auto it = _cycloneCharges.find(guid);
+        return it == _cycloneCharges.end() ? 0 : it->second;
+    }
+    void SetCycloneCharges(ObjectGuid guid, uint8 c)
+    {
+        if (c == 0) _cycloneCharges.erase(guid);
+        else        _cycloneCharges[guid] = c;
+    }
+
+    // -- Gust Barrier ICD (10s) --
+    bool CanGustBarrier(ObjectGuid guid, uint32 now)
+    {
+        auto it = _gustIcd.find(guid);
+        if (it != _gustIcd.end() && now < it->second)
+            return false;
+        _gustIcd[guid] = now + 10000;
+        return true;
+    }
+
+    // -- Storm Surge active flag (for Eye of the Hurricane DR) --
+    void SetStormSurgeActive(ObjectGuid guid, bool active)
+    {
+        if (active) _stormSurge[guid] = true;
+        else        _stormSurge.erase(guid);
+    }
+    bool IsStormSurgeActive(ObjectGuid guid) const
+    {
+        auto it = _stormSurge.find(guid);
+        return it != _stormSurge.end() && it->second;
+    }
+
+    // -- Full cleanup on logout --
+    void CleanupPlayer(ObjectGuid guid)
+    {
+        _galeEmpower.erase(guid);
+        _chainDepth.erase(guid);
+        _cycloneCharges.erase(guid);
+        _gustIcd.erase(guid);
+        _stormSurge.erase(guid);
+    }
+
+private:
+    WindsaberMgr() = default;
+
+    std::unordered_map<ObjectGuid, bool>   _galeEmpower;
+    std::unordered_map<ObjectGuid, uint8>  _chainDepth;
+    std::unordered_map<ObjectGuid, uint8>  _cycloneCharges;
+    std::unordered_map<ObjectGuid, uint32> _gustIcd;
+    std::unordered_map<ObjectGuid, bool>   _stormSurge;
+};
+
+#define sWindsaberMgr WindsaberMgr::instance()
+
+// ============================================================
+//  Forward declarations for registration functions
+// ============================================================
+void AddSC_windsaber_core();
+void AddSC_windsaber_capstones();

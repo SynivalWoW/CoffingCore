@@ -1,0 +1,84 @@
+-- CoffingQuest — mod-windsaber
+-- Reference SQL.  Most module wiring lives in DBC (Spell.dbc, Talent.dbc,
+-- SpellShapeshiftForm.dbc), not in the world database, so this file is
+-- primarily documentation.  Run against `acore_world`.
+--
+-- ============================================================
+--  HIDDEN HELPER SPELL DBC REQUIREMENTS
+-- ============================================================
+-- The following spell IDs are referenced by the Windsaber C++ scripts
+-- but are NOT defined in Windsaber_DBC_Implementation.md.  They must be
+-- added to Spell.dbc (via the user's add_windsaber_dbc.py generator)
+-- BEFORE this module will function correctly.  Effect specs follow.
+--
+-- 200070  Howling Winds buff
+--   Attributes:       0x10 (hidden buff)
+--   DurationIndex:    35   (8 sec)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        107  (MOD_MELEE_HASTE)
+--   BasePoints1:      4    (5% stored as n-1)
+--   TargetA1:         1    (SELF)
+--   Effect2:          6    (APPLY_AURA)
+--   AuraName2:        108  (MOD_RANGED_HASTE — mirror for ranged)
+--   BasePoints2:      4
+--
+-- 200071  Shredding Gale armor debuff
+--   Attributes:       0x10
+--   DurationIndex:    1    (10 sec)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        76   (MOD_RESISTANCE_PCT)
+--   BasePoints1:      0    (set by caster via CastCustomSpell bp0)
+--   EffectMiscValue1: 1    (armor)
+--   TargetA1:         6    (ENEMY)
+--
+-- 200072  Typhoon Cleave (currently script-only; reserved if you want
+--                          a visible cleave SpellEffect)
+--   Not strictly required — script deals damage directly.  Reserved.
+--
+-- 200073  Cyclone Fury buff
+--   Attributes:       0x10
+--   DurationIndex:    1    (10 sec)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        14   (MOD_CRIT_PCT)
+--   BasePoints1:      0    (set by caster: rank * 10)
+--   TargetA1:         1    (SELF)
+--
+-- 200074  Gust Barrier shield
+--   Attributes:       0x10
+--   DurationIndex:    35   (8 sec)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        69   (SCHOOL_ABSORB)
+--   BasePoints1:      0    (set by caster from 5% AP)
+--   EffectMiscValue1: 127  (all schools)
+--   TargetA1:         1    (SELF)
+--
+-- 200075  Eye of the Hurricane DR
+--   Attributes:       0x10
+--   DurationIndex:    27   (3 sec — matches Storm Surge channel)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        87   (MOD_DAMAGE_PERCENT_TAKEN)
+--   BasePoints1:      0    (set by caster: rank * -15)
+--   EffectMiscValue1: 127  (all schools)
+--   TargetA1:         1    (SELF)
+--
+-- 200076  Eternal Tempest haste (per-stack mirror)
+--   Attributes:       0x10
+--   DurationIndex:    18   (20 sec, matches Gale Force buff)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        107  (MOD_MELEE_HASTE)
+--   BasePoints1:      0    (set by caster: stacks * 1/2/3)
+--   TargetA1:         1    (SELF)
+--
+-- 200077  Vortex pull tick
+--   Attributes:       0x10
+--   DurationIndex:    27   (3 sec)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        3    (PERIODIC_DAMAGE)
+--   BasePoints1:      300  (Nature damage per tick — tune)
+--   EffectAmplitude1: 1000 (1 sec)
+--   SchoolMask:       8    (Nature)
+--   TargetA1:         6    (ENEMY)
+--
+-- ============================================================
+--  No INSERT statements required — this is a pure DBC module.
+-- ============================================================

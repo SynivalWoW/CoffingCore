@@ -1,0 +1,13 @@
+﻿## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFNamePlates|r
+## Notes: CoffingQuest Styled NamePlates
+## Author: Ascension Team
+## LoadOnDemand: 1
+## Version: 1.0
+## SavedVariables: Ascension_NamePlatesDB
+
+Ascension_NamePlates.lua
+NamePlateOptions.lua
+
+NamePlateTemplates.xml
+NamePlateDriver.xml

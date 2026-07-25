@@ -1,0 +1,56 @@
+-- CoffingQuest — mod-devastation
+-- player_shapeshift_model entries for the Devastation (Deathwing) form.
+--
+-- ShapeshiftID 106 = FORM_DEVASTATION (Warrior 4th-tree shapeshift).
+-- The form wraps the warrior in Deathwing's molten, cracked-plate body.
+-- One row per race at GenderID 2 (GENDER_NONE → applies to both M/F),
+-- CustomizationID 255 (the wildcard fallback used when no finer
+-- per-appearance variant is defined).
+--
+-- ModelID 80010 is the placeholder Deathwing/Worldbreaker molten-drake
+-- CreatureDisplayInfo id reserved for this tree (distinct from the
+-- Windsaber cat displays 80000-80004).  Swap to the real display id
+-- once the baked M2 is imported; the row layout stays identical.
+--
+-- Warriors on CoffingQuest may be ANY race (ARAC), so every playable
+-- race — Blizzard and CoffingQuest-custom — gets a mapping.
+--
+-- Run against `acore_world`.
+
+--
+-- ============================================================================
+-- NEUTRALIZED 2026-07-02 (while moving into data/sql/db-world/base for the
+-- auto-updater) -- DO NOT RE-ENABLE THE PER-RACE INSERTS.
+-- ============================================================================
+-- The ACTIVE 4th-tree forms take their models from SpellShapeshiftForm.dbc
+-- (packed in patch-t.mpq). For that DBC fallback to win,
+-- `player_shapeshift_model` must have NO rows for ShapeshiftID 103-115 --
+-- which mod-loom's mod_loom_fixes_world.sql guarantees (it DELETEs 103-115).
+-- The per-race INSERTs below used PLACEHOLDER ModelIDs that do not resolve to
+-- real CreatureDisplayInfo rows; re-applying them would (a) fight
+-- mod_loom_fixes_world.sql and (b) show broken/invisible form models.
+-- Same treatment as the mod-arrakoa / mod-gronnwalker files (2026-06-13).
+-- The clean-up DELETE below is kept (idempotent); the INSERTs are commented
+-- out for reference only.
+-- ============================================================================
+DELETE FROM `player_shapeshift_model` WHERE `ShapeshiftID` = 106;
+
+-- INSERT INTO `player_shapeshift_model` (`ShapeshiftID`, `RaceID`, `CustomizationID`, `GenderID`, `ModelID`) VALUES
+-- -- ===== Alliance (Blizzard) =====
+-- (106,  1, 255, 2, 80010),   -- Human
+-- (106,  3, 255, 2, 80010),   -- Dwarf
+-- (106,  4, 255, 2, 80010),   -- Night Elf
+-- (106,  7, 255, 2, 80010),   -- Gnome
+-- (106, 11, 255, 2, 80010),   -- Draenei
+-- -- ===== Horde (Blizzard) =====
+-- (106,  2, 255, 2, 80010),   -- Orc
+-- (106,  5, 255, 2, 80010),   -- Undead
+-- (106,  6, 255, 2, 80010),   -- Tauren
+-- (106,  8, 255, 2, 80010),   -- Troll
+-- (106, 10, 255, 2, 80010),   -- Blood Elf
+-- -- ===== CoffingQuest custom playable races =====
+-- (106, 12, 255, 2, 80010),   -- Dark Iron Dwarf  (clone of Dwarf)
+-- (106, 18, 255, 2, 80010),   -- Amani Troll      (Horde)
+-- (106, 19, 255, 2, 80010),   -- Amani Exiles     (Alliance)
+-- (106, 20, 255, 2, 80010),   -- High Elf         (clone of Blood Elf)
+-- (106, 21, 255, 2, 80010);   -- Mag'har Orc      (clone of Orc)

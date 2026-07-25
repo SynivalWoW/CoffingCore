@@ -1,0 +1,12 @@
+## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFCoA Talents|r
+## Notes: Talents UI
+## Author: Ascension Team
+## Version: 1.0.0
+## LoadOnDemand: 1
+## Dependencies: Ascension_TalentUI, Ascension_Collections
+
+CoACharacterAdvancementUtil.lua
+
+Templates\CoATalentTemplates.xml
+CoATalentFrame.xml

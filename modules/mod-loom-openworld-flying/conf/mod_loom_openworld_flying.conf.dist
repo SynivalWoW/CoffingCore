@@ -1,0 +1,25 @@
+#
+# mod-loom-openworld-flying — "Skies of Azeroth"
+#
+# Enables flying mounts in Eastern Kingdoms (map 0) and Kalimdor (map 1) for any
+# character that owns the learnable passive marker spell 600300, taught by the
+# Certificate of Azeroth Flight (item 600300). This is the classic-continent
+# analogue of Cold Weather Flying (spell 54197), which gates Northrend flight.
+# Northrend (map 571) and Outland (map 530) are never modified by this module.
+#
+# Install: copy this file to  <server>/etc/modules/  and remove the .dist
+# suffix (or merge the [worldserver] key below into your existing config).
+#
+
+[worldserver]
+
+#
+#    LoomOpenWorldFlying.Enable
+#        Description: Master switch for the module. When 0, the marker spell is
+#                     ignored and no flight is granted/revoked by this module
+#                     (the item and spell rows remain in the DB but do nothing).
+#        Default:     1 - enabled
+#                     0 - disabled
+#
+
+LoomOpenWorldFlying.Enable = 1

@@ -1,0 +1,11 @@
+## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFCharacter Advancement|r
+## Notes: Character Advancement UI
+## Author: Ascension Team
+## LoadOnDemand: 1
+## Version: 1.0.0
+## Dependencies: Ascension_Collections
+
+Templates\CharacterAdvancementTemplates.xml
+Browser\CharacterAdvancementBrowser.xml
+CharacterAdvancement.xml

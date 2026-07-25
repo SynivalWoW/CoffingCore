@@ -1,0 +1,5 @@
+## Interface: 30300
+## Title: CoffingQuest Torment
+## Notes: Torment/Hardmode panel — select difficulty tier (rewards + danger scale per tier).
+## OptionalDeps: LoomHub
+CoffingQuest_Torment.lua

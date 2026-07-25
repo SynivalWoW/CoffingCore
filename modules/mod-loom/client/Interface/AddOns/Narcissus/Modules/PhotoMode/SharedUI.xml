@@ -1,0 +1,101 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="SharedUI.lua" />
+    <Button name="NarciPhotoModeButtonTemplate" virtual="true">
+        <Size x="18" y="18" />
+        <Layers>
+            <Layer level="Background">
+                <Texture parentKey="Background" file="Interface\AddOns\Narcissus\Art\Modules\PhotoMode\Shared\Button" hidden="true">
+                    <Size x="34" y="34" />
+                    <TexCoords left="0" right="0.125" top="0.5" bottom="1" />
+                    <Color r="0.17" g="0.17" b="0.17" />
+                    <Anchors>
+                        <Anchor point="CENTER" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="OVERLAY" textureSubLevel="4">
+                <Texture parentKey="Border" file="Interface\AddOns\Narcissus\Art\Modules\PhotoMode\Shared\Button">
+                    <Size x="34" y="34" />
+                    <TexCoords left="0" right="0.125" top="0" bottom="0.5" />
+                    <Anchors>
+                        <Anchor point="CENTER" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            self.shape = "round";
+            self.brightness = 0.25;
+            NarciPhotoModeButton_OnLoad(self);
+        </OnLoad>
+        </Scripts>
+    </Button>
+    <Frame name="NarciPhotoModeBarTemplate" virtual="true">
+        <Size x="186" y="24" />
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture parentKey="BackgroundLeft" file="Interface\AddOns\Narcissus\Art\Modules\PhotoMode\Shared\BarSlice">
+                    <Size x="34" y="34" />
+                    <TexCoords left="0" right="0.25" top="0.25" bottom="0.5" />
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="LEFT" x="0" />
+                    </Anchors>
+                </Texture>
+                <Texture parentKey="BackgroundRight" file="Interface\AddOns\Narcissus\Art\Modules\PhotoMode\Shared\BarSlice">
+                    <Size x="34" y="34" />
+                    <TexCoords left="0.5" right="0.75" top="0.25" bottom="0.5" />
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="RIGHT" x="0" />
+                    </Anchors>
+                </Texture>
+                <Texture parentKey="BackgroundCenter" file="Interface\AddOns\Narcissus\Art\Modules\PhotoMode\Shared\BarSlice">
+                    <TexCoords left="0.25" right="0.5" top="0.25" bottom="0.5" />
+                </Texture>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Frame parentKey="Border" frameLevel="3">
+                <Size x="8" y="8" />
+                <Anchors>
+                    <Anchor point="CENTER" />
+                </Anchors>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture parentKey="Left" file="Interface\AddOns\Narcissus\Art\Modules\PhotoMode\Shared\BarSlice">
+                            <Size x="34" y="34" />
+                            <TexCoords left="0" right="0.25" top="0" bottom="0.25" />
+                        </Texture>
+                        <Texture parentKey="Right" file="Interface\AddOns\Narcissus\Art\Modules\PhotoMode\Shared\BarSlice">
+                            <Size x="34" y="34" />
+                            <TexCoords left="0.5" right="0.75" top="0" bottom="0.25" />
+                        </Texture>
+                        <Texture parentKey="Center" file="Interface\AddOns\Narcissus\Art\Modules\PhotoMode\Shared\BarSlice">
+                            <TexCoords left="0.25" right="0.5" top="0" bottom="0.25" />
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            do local __t = (((self.Left and self.Left:GetParent()) and (self.Left and self.Left:GetParent()):GetParent()) and ((self.Left and self.Left:GetParent()) and (self.Left and self.Left:GetParent()):GetParent()).BackgroundLeft); if __t then self.Left:SetPoint("CENTER", __t, "CENTER", 0, 0); end end
+            do local __t = (((self.Right and self.Right:GetParent()) and (self.Right and self.Right:GetParent()):GetParent()) and ((self.Right and self.Right:GetParent()) and (self.Right and self.Right:GetParent()):GetParent()).BackgroundRight); if __t then self.Right:SetPoint("CENTER", __t, "CENTER", 0, 0); end end
+            do local __t = ((self.Center and self.Center:GetParent()) and (self.Center and self.Center:GetParent()).Left); if __t then self.Center:SetPoint("TOPLEFT", __t, "TOPRIGHT", 0, 0); end end
+            do local __t = ((self.Center and self.Center:GetParent()) and (self.Center and self.Center:GetParent()).Right); if __t then self.Center:SetPoint("BOTTOMRIGHT", __t, "BOTTOMLEFT", 0, 0); end end
+        </OnLoad>
+                </Scripts>
+            </Frame>
+        </Frames>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            self.roundedLeft = false;
+            self.roundedRight = true;
+            do local __t = ((self.BackgroundCenter and self.BackgroundCenter:GetParent()) and (self.BackgroundCenter and self.BackgroundCenter:GetParent()).BackgroundLeft); if __t then self.BackgroundCenter:SetPoint("TOPLEFT", __t, "TOPRIGHT", 0, 0); end end
+            do local __t = ((self.BackgroundCenter and self.BackgroundCenter:GetParent()) and (self.BackgroundCenter and self.BackgroundCenter:GetParent()).BackgroundRight); if __t then self.BackgroundCenter:SetPoint("BOTTOMRIGHT", __t, "BOTTOMLEFT", 0, 0); end end
+            NarciPhotoModeBar_OnLoad(self);
+        </OnLoad>
+        </Scripts>
+    </Frame>
+</Ui>

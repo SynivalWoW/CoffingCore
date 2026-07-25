@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFTalent UI|r
+## Notes: Talents UI
+## Author: Ascension Team
+## Version: 1.0.0
+
+Ascension_TalentUI.xml

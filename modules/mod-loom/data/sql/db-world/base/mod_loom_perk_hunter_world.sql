@@ -1,0 +1,59 @@
+-- mod_loom_perk_hunter_world.sql  (hand-authored — the 3 Hunter perks vertical slice)
+--
+-- The Hunter perks are the FIRST end-to-end proof of the Perks effect engine. The PER-RANK stat
+-- mechanics (crit/hit/haste rating on hunter+pet, pet damage/mitigation, ranged haste) and the
+-- guardian-pet capstones live in C++ (LoomPerkEffects.cpp). This file authors only the custom
+-- Spell.dbc rows those scripts need:
+--
+--   250091  Master Huntsman — extra-projectile PROC carrier (ranged proc flags, EquippedItemClass=-1),
+--           bound to the loom_perk_extra_shot AuraScript. Cloned from the Double Shot carrier 250072.
+--   250092  Huntmaster's Prowess — pet damage/mitigation carrier applied TO THE PET. Two real aura
+--           effects (MOD_DAMAGE_PERCENT_DONE +5 / MOD_DAMAGE_PERCENT_TAKEN -7.5, all-school mask 127),
+--           scaled by rank in C++ via ChangeAmount(). EquippedItemClass=-1. Cloned from marker 250001.
+--
+-- EquippedItemClass = -1 is MANDATORY on every custom carrier (0 = item-dependent -> the proc dies,
+-- the aura is stripped on equip change, and the server spams LOG_ERROR). Verified -1 on both rows below.
+--
+-- 250007/250008/250009 (the Hunter perks' primary effect_spell_id markers) stay INERT dummies in
+-- mod_loom_perk_spells_world.sql — their mechanics are the C++ engine, NOT a static DBC aura — so this
+-- file does NOT re-author them. ApplyPerkSpells still AddAura()s 250007/250008/250009 as harmless
+-- named passives (so they show in the spellbook); the real per-rank work is LoomHunterPerks.
+
+DELETE FROM `spell_dbc` WHERE `ID` IN (250091,250092,250093);
+INSERT INTO `spell_dbc` (`ID`,`Category`,`DispelType`,`Mechanic`,`Attributes`,`AttributesEx`,`AttributesEx2`,`AttributesEx3`,`AttributesEx4`,`AttributesEx5`,`AttributesEx6`,`AttributesEx7`,`ShapeshiftMask`,`unk_320_2`,`ShapeshiftExclude`,`unk_320_3`,`Targets`,`TargetCreatureType`,`RequiresSpellFocus`,`FacingCasterFlags`,`CasterAuraState`,`TargetAuraState`,`ExcludeCasterAuraState`,`ExcludeTargetAuraState`,`CasterAuraSpell`,`TargetAuraSpell`,`ExcludeCasterAuraSpell`,`ExcludeTargetAuraSpell`,`CastingTimeIndex`,`RecoveryTime`,`CategoryRecoveryTime`,`InterruptFlags`,`AuraInterruptFlags`,`ChannelInterruptFlags`,`ProcTypeMask`,`ProcChance`,`ProcCharges`,`MaxLevel`,`BaseLevel`,`SpellLevel`,`DurationIndex`,`PowerType`,`ManaCost`,`ManaCostPerLevel`,`ManaPerSecond`,`ManaPerSecondPerLevel`,`RangeIndex`,`Speed`,`ModalNextSpell`,`CumulativeAura`,`Totem_1`,`Totem_2`,`Reagent_1`,`Reagent_2`,`Reagent_3`,`Reagent_4`,`Reagent_5`,`Reagent_6`,`Reagent_7`,`Reagent_8`,`ReagentCount_1`,`ReagentCount_2`,`ReagentCount_3`,`ReagentCount_4`,`ReagentCount_5`,`ReagentCount_6`,`ReagentCount_7`,`ReagentCount_8`,`EquippedItemClass`,`EquippedItemSubclass`,`EquippedItemInvTypes`,`Effect_1`,`Effect_2`,`Effect_3`,`EffectDieSides_1`,`EffectDieSides_2`,`EffectDieSides_3`,`EffectRealPointsPerLevel_1`,`EffectRealPointsPerLevel_2`,`EffectRealPointsPerLevel_3`,`EffectBasePoints_1`,`EffectBasePoints_2`,`EffectBasePoints_3`,`EffectMechanic_1`,`EffectMechanic_2`,`EffectMechanic_3`,`ImplicitTargetA_1`,`ImplicitTargetA_2`,`ImplicitTargetA_3`,`ImplicitTargetB_1`,`ImplicitTargetB_2`,`ImplicitTargetB_3`,`EffectRadiusIndex_1`,`EffectRadiusIndex_2`,`EffectRadiusIndex_3`,`EffectAura_1`,`EffectAura_2`,`EffectAura_3`,`EffectAuraPeriod_1`,`EffectAuraPeriod_2`,`EffectAuraPeriod_3`,`EffectMultipleValue_1`,`EffectMultipleValue_2`,`EffectMultipleValue_3`,`EffectChainTargets_1`,`EffectChainTargets_2`,`EffectChainTargets_3`,`EffectItemType_1`,`EffectItemType_2`,`EffectItemType_3`,`EffectMiscValue_1`,`EffectMiscValue_2`,`EffectMiscValue_3`,`EffectMiscValueB_1`,`EffectMiscValueB_2`,`EffectMiscValueB_3`,`EffectTriggerSpell_1`,`EffectTriggerSpell_2`,`EffectTriggerSpell_3`,`EffectPointsPerCombo_1`,`EffectPointsPerCombo_2`,`EffectPointsPerCombo_3`,`EffectSpellClassMaskA_1`,`EffectSpellClassMaskA_2`,`EffectSpellClassMaskA_3`,`EffectSpellClassMaskB_1`,`EffectSpellClassMaskB_2`,`EffectSpellClassMaskB_3`,`EffectSpellClassMaskC_1`,`EffectSpellClassMaskC_2`,`EffectSpellClassMaskC_3`,`SpellVisualID_1`,`SpellVisualID_2`,`SpellIconID`,`ActiveIconID`,`SpellPriority`,`Name_Lang_enUS`,`Name_Lang_enGB`,`Name_Lang_koKR`,`Name_Lang_frFR`,`Name_Lang_deDE`,`Name_Lang_enCN`,`Name_Lang_zhCN`,`Name_Lang_enTW`,`Name_Lang_zhTW`,`Name_Lang_esES`,`Name_Lang_esMX`,`Name_Lang_ruRU`,`Name_Lang_ptPT`,`Name_Lang_ptBR`,`Name_Lang_itIT`,`Name_Lang_Unk`,`Name_Lang_Mask`,`NameSubtext_Lang_enUS`,`NameSubtext_Lang_enGB`,`NameSubtext_Lang_koKR`,`NameSubtext_Lang_frFR`,`NameSubtext_Lang_deDE`,`NameSubtext_Lang_enCN`,`NameSubtext_Lang_zhCN`,`NameSubtext_Lang_enTW`,`NameSubtext_Lang_zhTW`,`NameSubtext_Lang_esES`,`NameSubtext_Lang_esMX`,`NameSubtext_Lang_ruRU`,`NameSubtext_Lang_ptPT`,`NameSubtext_Lang_ptBR`,`NameSubtext_Lang_itIT`,`NameSubtext_Lang_Unk`,`NameSubtext_Lang_Mask`,`Description_Lang_enUS`,`Description_Lang_enGB`,`Description_Lang_koKR`,`Description_Lang_frFR`,`Description_Lang_deDE`,`Description_Lang_enCN`,`Description_Lang_zhCN`,`Description_Lang_enTW`,`Description_Lang_zhTW`,`Description_Lang_esES`,`Description_Lang_esMX`,`Description_Lang_ruRU`,`Description_Lang_ptPT`,`Description_Lang_ptBR`,`Description_Lang_itIT`,`Description_Lang_Unk`,`Description_Lang_Mask`,`AuraDescription_Lang_enUS`,`AuraDescription_Lang_enGB`,`AuraDescription_Lang_koKR`,`AuraDescription_Lang_frFR`,`AuraDescription_Lang_deDE`,`AuraDescription_Lang_enCN`,`AuraDescription_Lang_zhCN`,`AuraDescription_Lang_enTW`,`AuraDescription_Lang_zhTW`,`AuraDescription_Lang_esES`,`AuraDescription_Lang_esMX`,`AuraDescription_Lang_ruRU`,`AuraDescription_Lang_ptPT`,`AuraDescription_Lang_ptBR`,`AuraDescription_Lang_itIT`,`AuraDescription_Lang_Unk`,`AuraDescription_Lang_Mask`,`ManaCostPct`,`StartRecoveryCategory`,`StartRecoveryTime`,`MaxTargetLevel`,`SpellClassSet`,`SpellClassMask_1`,`SpellClassMask_2`,`SpellClassMask_3`,`MaxTargets`,`DefenseType`,`PreventionType`,`StanceBarOrder`,`EffectChainAmplitude_1`,`EffectChainAmplitude_2`,`EffectChainAmplitude_3`,`MinFactionID`,`MinReputation`,`RequiredAuraVision`,`RequiredTotemCategoryID_1`,`RequiredTotemCategoryID_2`,`RequiredAreasID`,`SchoolMask`,`RuneCostID`,`SpellMissileID`,`PowerDisplayID`,`EffectBonusMultiplier_1`,`EffectBonusMultiplier_2`,`EffectBonusMultiplier_3`,`SpellDescriptionVariableID`,`SpellDifficultyID`) VALUES
+-- 250091 Master Huntsman extra-projectile proc carrier. ProcTypeMask 320 = DONE_RANGED_AUTO_ATTACK(0x40)
+--        | DONE_SPELL_RANGED_DMG_CLASS(0x100) -> procs on auto-shots AND ranged shot abilities. ProcChance
+--        100. Effect_1 = DUMMY (the loom_perk_extra_shot AuraScript reads the proc spell + re-fires it).
+--        EquippedItemClass = -1 (MANDATORY). Cloned from the Double Shot carrier 250072.
+(250091,0,0,0,64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,320,100,0,0,0,0,21,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,'Master Huntsman',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,16712190,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,16712190,'Your shots and auto-shots fire an additional projectile at your target. At rank 10, Wild Quiver becomes a permanent passive that fires a free shot on every ranged attack.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,16712190,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,16712190,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0),
+-- 250092 Huntmaster's Prowess pet carrier — applied TO THE PET by LoomHunterPerks::RecomputeProwess.
+--        Effect_1 = APPLY_AURA / MOD_DAMAGE_PERCENT_DONE(79), base +5, MiscValue 127 (all schools), self.
+--        Effect_2 = APPLY_AURA / MOD_DAMAGE_PERCENT_TAKEN(87), base -8 (~-7.5%), MiscValue 127 (all schools), self.
+--        The rank-1 base amounts above are SEEDS: the C++ re-applies via AddAura(pet) + ChangeAmount() so the
+--        live amount is EXACTLY +5*rank done / -7.5*rank taken (the dispatcher pattern — base*rank). The
+--        elemental-resistance LOSS per rank is a separate reversible C++ ledger (SetResistance) in the same
+--        recompute, NOT a DBC effect. 234 cols, built positionally from the spell_dbc header.
+--        EquippedItemClass = -1 (MANDATORY; even pet auras get equip-stripped + LOG_ERROR with 0).
+(250092,0,0,0,64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,21,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0,0,6,6,0,0,0,0,0,0,0,5,-9,0,0,0,0,1,1,0,0,0,0,0,0,0,79,87,0,0,0,0,0,0,0,0,0,0,0,0,0,127,127,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,'Huntmaster''s Prowess',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,16712190,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,16712190,'Your pets deal +5% damage and take -7.5% damage from all schools per rank, but lose elemental resistance per rank.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,16712190,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,16712190,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0),
+-- 250093 Wild Quiver — Master Huntsman rank-10 CAPSTONE carrier (capstone_spell_id for 9650050). A ranged
+--        DUMMY proc carrier (ProcTypeMask 320 = ranged auto + ranged shot abilities, ProcChance 100 =
+--        forced 100% proc per the brief), bound to loom_wild_quiver which rolls Multi-Shot 25% / Explosive
+--        Shot 50% / Black Arrow 25% at the player's known rank. EquippedItemClass = -1. Cloned from 250091.
+--        NOTE: the brief named "53353" for Wild Quiver, but in this core 53353 is SPELL_HUNTER_CHIMERA_SHOT_
+--        SERPENT — binding a 100%-proc script to it would corrupt Chimera Shot. So Wild Quiver is realized as
+--        this dedicated custom carrier (250093) instead; the capstone behaviour is identical.
+(250093,0,0,0,64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,320,100,0,0,0,0,21,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,'Wild Quiver',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,16712190,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,16712190,'Master Huntsman capstone: every ranged attack fires a free shot - Multi-Shot (25%), Explosive Shot (50%), or Black Arrow (25%) at your known rank.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,16712190,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,16712190,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0);
+
+-- bind the extra-shot proc AuraScript to the Master Huntsman carrier (RegisterSpellScript is a no-op without this row)
+DELETE FROM `spell_script_names` WHERE `spell_id` = 250091 AND `ScriptName` = 'loom_perk_extra_shot';
+INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
+(250091,'loom_perk_extra_shot');
+
+-- CAPSTONE wiring: Master Huntsman (9650050) rank 10 grants Wild Quiver (custom carrier 250093) as a
+-- permanent 100%-proc passive. The engine applies capstone_spell_id at max rank (ApplyPerkSpells AddAura's
+-- the custom passive); loom_wild_quiver (bound below) forces 100% proc + rolls the weighted shot table.
+UPDATE `mod_loom_perks` SET `capstone_spell_id` = 250093 WHERE `perk_id` = 9650050;
+
+DELETE FROM `spell_script_names` WHERE `spell_id` = 250093 AND `ScriptName` = 'loom_wild_quiver';
+INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
+(250093,'loom_wild_quiver');

@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: CoffingQuest Ascension Launch
+## Notes: Openers for Ascension's real UIs (Advancement, etc.), load-on-demand
+## Author: CoffingQuest
+## Version: 1.0
+## DefaultState: enabled
+
+CoffingQuest_AscensionLaunch.lua

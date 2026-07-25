@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: |cffffc94aLoom|r Loot Filter Rules
+## Notes: Per-character loot-filter RULE engine (Synastria-style) gating auto-loot, on the LoomPanel framework.
+## Author: CoffingQuest
+## Dependencies: !LoomShim
+
+CoffingQuest_LootFilters.lua

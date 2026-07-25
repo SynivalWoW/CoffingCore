@@ -1,0 +1,46 @@
+-- CoffingQuest — mod-mawsworn
+-- player_shapeshift_model entries for the Mawsworn "Jailer" form (ShapeshiftID 112).
+--
+-- The Jailer form re-skins the Death Knight into a chained Mawsworn jailer.
+-- One row per race using CustomizationID 255 + GenderID 2 (GENDER_NONE): the
+-- engine's lookup falls back to (form, race, 255, GENDER_NONE) as a last
+-- resort, so a single wildcard row covers every gender / skin / hair variant
+-- of that race (see ObjectMgr::GetModelForShapeshift).
+--
+-- ModelID 80000 is a PLACEHOLDER CreatureDisplayInfo id — the orchestrator
+-- swaps in the real baked Mawsworn jailer display(s) once the models are
+-- imported.  Until then every race shares display 80000.
+--
+-- Run against `acore_world`.
+
+--
+-- ============================================================================
+-- NEUTRALIZED 2026-07-02 (while moving into data/sql/db-world/base for the
+-- auto-updater) -- DO NOT RE-ENABLE THE PER-RACE INSERTS.
+-- ============================================================================
+-- The ACTIVE 4th-tree forms take their models from SpellShapeshiftForm.dbc
+-- (packed in patch-t.mpq). For that DBC fallback to win,
+-- `player_shapeshift_model` must have NO rows for ShapeshiftID 103-115 --
+-- which mod-loom's mod_loom_fixes_world.sql guarantees (it DELETEs 103-115).
+-- The per-race INSERTs below used PLACEHOLDER ModelIDs that do not resolve to
+-- real CreatureDisplayInfo rows; re-applying them would (a) fight
+-- mod_loom_fixes_world.sql and (b) show broken/invisible form models.
+-- Same treatment as the mod-arrakoa / mod-gronnwalker files (2026-06-13).
+-- The clean-up DELETE below is kept (idempotent); the INSERTs are commented
+-- out for reference only.
+-- ============================================================================
+DELETE FROM `player_shapeshift_model` WHERE `ShapeshiftID` = 112;
+
+-- INSERT INTO `player_shapeshift_model`
+--     (`ShapeshiftID`, `RaceID`, `CustomizationID`, `GenderID`, `ModelID`) VALUES
+-- -- Form 112 = Mawsworn Jailer → placeholder display 80000 (one wildcard row per race)
+-- (112,  1, 255, 2, 80000),   -- Human
+-- (112,  2, 255, 2, 80000),   -- Orc
+-- (112,  3, 255, 2, 80000),   -- Dwarf
+-- (112,  4, 255, 2, 80000),   -- Night Elf
+-- (112,  5, 255, 2, 80000),   -- Undead
+-- (112,  6, 255, 2, 80000),   -- Tauren
+-- (112,  7, 255, 2, 80000),   -- Gnome
+-- (112,  8, 255, 2, 80000),   -- Troll
+-- (112, 10, 255, 2, 80000),   -- Blood Elf
+-- (112, 11, 255, 2, 80000);   -- Draenei

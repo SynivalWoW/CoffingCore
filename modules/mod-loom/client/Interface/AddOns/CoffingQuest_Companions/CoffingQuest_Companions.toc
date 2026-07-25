@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: CoffingQuest Companions
+## Notes: Summonable friendly-ally roster (Option C). Talks to LoomCompanions.cpp over opcodes 2920-2923. Embeds borderless in the Loom Hub two-pane host.
+## RequiredDeps: !LoomShim
+## OptionalDeps: LoomHub
+CoffingQuest_Companions.lua

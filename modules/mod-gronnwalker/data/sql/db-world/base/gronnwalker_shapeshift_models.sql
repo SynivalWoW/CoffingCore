@@ -1,0 +1,49 @@
+-- CoffingQuest — mod-gronnwalker
+-- player_shapeshift_model entries for the Gronnwalker (Gronn Form).
+-- Maps ShapeshiftID 103 to a CreatureDisplayInfo id per race so the
+-- player swells into a towering gronn/ogre brute while in form.
+--
+-- GenderID 2 = GENDER_NONE  → one row applies to BOTH male and female,
+-- so a single row per race is all that is needed (the gronn model is not
+-- gender-split).  CustomizationID 0 = applies regardless of appearance.
+--
+-- ModelID values 80010-80014 are PLACEHOLDER display ids in the custom
+-- range; the orchestrator/asset pipeline points them at the real baked
+-- gronn/ogre CreatureDisplayInfo rows.  (80000-80004 are already used by
+-- mod-windsaber's cat forms — this tree uses 80010+ to avoid collision.)
+--
+-- Display map:
+--   80010  Gronn (default / brown)      — generic towering gronn
+--   80011  Gronn (grey, mountain)       — Dwarf / Gnome
+--   80012  Ogre (tan)                   — Human / Worgen-substitute
+--   80013  Gronn (green-grey)           — Orc / Troll / Tauren
+--   80014  Gronn (pale)                 — Forsaken / Blood Elf / Draenei
+--
+-- Run against `acore_world`.
+--
+-- ============================================================================
+-- NEUTRALIZED 2026-06-13 — DO NOT RE-ENABLE THE PER-RACE INSERTS.
+-- ============================================================================
+-- This file belongs to the OLD standalone mod-gronnwalker (203xxx band). The
+-- ACTIVE Gronnwalker is now the mod-loom Wave-2 tree (233xxx band, form spell
+-- 233010 -> ShapeshiftID 103), shipped in
+--   modules/mod-loom/data/sql/db-world/base/mod_loom_zz_gronnwalker_world.sql.
+--
+-- The custom form MODEL is driven by SpellShapeshiftForm.dbc row 103
+-- (CreatureDisplayID_1 = 80010, packed in patch-t.mpq). For that DBC fallback
+-- to win, `player_shapeshift_model` must have NO row for ShapeshiftID 103 —
+-- which is exactly what mod_loom_fixes_world.sql guarantees (it DELETEs 103-115).
+--
+-- The original per-race INSERTs below re-introduced ShapeshiftID-103 rows with
+-- PLACEHOLDER ModelIDs 80011-80014 that do NOT resolve to real
+-- CreatureDisplayInfo rows — so they would (a) fight mod_loom_fixes_world.sql and
+-- (b) make the form show a broken/invisible model for most races. They are
+-- removed. The clean-up DELETE is kept (idempotent, mirrors the mod-loom fix);
+-- the per-race override is intentionally gone so the DBC CreatureDisplayID wins.
+--
+-- (For the record this bare sql/ dir is NOT scanned by the AC auto-updater —
+-- only data/sql/db-world/** is — so this file is already inert in normal deploys;
+-- the neutralization is belt-and-suspenders against a manual `mysql < sql/*`.)
+-- ============================================================================
+DELETE FROM `player_shapeshift_model` WHERE `ShapeshiftID` = 103;
+-- (no INSERTs — DBC SpellShapeshiftForm.dbc row 103 CreatureDisplayID_1=80010 wins)

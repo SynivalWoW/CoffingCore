@@ -1,0 +1,12 @@
+﻿## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFMythic Plus|r
+## Notes: Mythic Plus Keystone UI
+## Author: Ascension Team
+## LoadOnDemand: 1
+## Version: 1.0.0
+
+MythicPlusObjectiveTemplates.xml
+
+SocketKeystoneFrame.xml
+MythicPlusCompleteBanner.xml
+MythicPlusObjectiveTracker.xml

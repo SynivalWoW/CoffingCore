@@ -1,0 +1,89 @@
+-- CoffingQuest — mod-carnage
+-- Reference SQL.  Most module wiring lives in DBC (Spell.dbc, Talent.dbc,
+-- SpellShapeshiftForm.dbc), not in the world database, so this file is
+-- primarily documentation.  Run against `acore_world`.
+--
+-- ============================================================
+--  HIDDEN HELPER SPELL DBC REQUIREMENTS
+-- ============================================================
+-- The following spell IDs are referenced by the Carnage C++ scripts
+-- but are NOT defined in Carnage_DBC_Implementation.md.  They must be
+-- added to Spell.dbc (via the user's add_carnage_talents.py generator)
+-- BEFORE this module will function correctly.  Effect specs follow.
+--
+-- 201070  Scent of Blood heal trigger
+--   Not strictly required (script uses Druid heal 18790 directly).
+--   Reserved for future cosmetic visual.
+--
+-- 201071  Deep Wounds bleed DoT
+--   Attributes:       0x10 (hidden DoT)
+--   DurationIndex:    3   (6 sec)
+--   Effect1:          6   (APPLY_AURA)
+--   AuraName1:        3   (PERIODIC_DAMAGE)
+--   BasePoints1:      0   (set by caster from crit damage pct)
+--   EffectAmplitude1: 2000 (2 sec, 3 ticks)
+--   SchoolMask:       1   (Physical)
+--   TargetA1:         6   (ENEMY)
+--
+-- 201072  Battle Instincts counter-strike
+--   Not strictly required (script deals direct damage).
+--   Reserved for future visual.
+--
+-- 201073  Mortal Wounds healing-debuff
+--   Attributes:       0x10
+--   DurationIndex:    1    (10 sec)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        140  (MOD_HEALING_PCT)
+--   BasePoints1:      0    (set negative by caster)
+--   TargetA1:         6    (ENEMY)
+--
+-- 201074  Sanguine Fortitude +HP buff
+--   Attributes:       0x10
+--   DurationIndex:    21   (-1 / permanent; controlled by script)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        137  (MOD_TOTAL_STAT_PERCENTAGE) — STAT_STAMINA
+--   BasePoints1:      0    (set by caster: rank * 5)
+--   EffectMiscValue1: 3    (Stamina)
+--   TargetA1:         1    (SELF)
+--
+-- 201075  Blood Shield absorb
+--   Attributes:       0x10
+--   DurationIndex:    35   (8 sec)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        69   (SCHOOL_ABSORB)
+--   BasePoints1:      0    (set by caster from healing × pct)
+--   EffectMiscValue1: 127  (all schools)
+--   TargetA1:         1    (SELF)
+--
+-- 201076  Unending Fury per-stack DR
+--   Attributes:       0x10
+--   DurationIndex:    4    (12 sec, matches Frenzy buff)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        87   (MOD_DAMAGE_PERCENT_TAKEN)
+--   BasePoints1:      0    (set by caster: -stacks * 1/2/3)
+--   EffectMiscValue1: 127  (all schools)
+--   TargetA1:         1    (SELF)
+--
+-- 201077  Blood Gorge +HP buff
+--   Attributes:       0x10
+--   DurationIndex:    39   (15 sec)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        137  (MOD_TOTAL_STAT_PERCENTAGE)
+--   BasePoints1:      0    (set by caster: rank * 5)
+--   EffectMiscValue1: 3    (Stamina)
+--   TargetA1:         1    (SELF)
+--
+-- 201078  Relentless Assault damage buff
+--   Attributes:       0x10
+--   DurationIndex:    39   (15 sec)
+--   Effect1:          6    (APPLY_AURA)
+--   AuraName1:        79   (MOD_DAMAGE_PERCENT_DONE)
+--   BasePoints1:      0    (set by caster: rank * 10)
+--   EffectMiscValue1: 127  (all schools)
+--   TargetA1:         1    (SELF)
+--
+-- 201079  Taste for Blood marker (reserved)
+--
+-- ============================================================
+--  No INSERT statements required — this is a pure DBC module.
+-- ============================================================

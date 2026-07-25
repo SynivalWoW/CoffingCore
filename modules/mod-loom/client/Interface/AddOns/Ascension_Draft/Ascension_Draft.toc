@@ -1,0 +1,21 @@
+﻿## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFDraft UI|r
+## Notes: Loadable on Demand Draft Elements
+## Author: Ascension Team
+## Dependencies: AscensionUI
+## LoadOnDemand: 1
+## Version: 1.0.0
+
+Draft.lua
+
+DraftCardColorAccentsMixin.lua
+DraftCardCurrencyMixin.lua
+DraftCardDescriptionMixin.lua
+DraftCardNameMixin.lua
+DraftCardMixin.lua
+DraftHelpMixin.lua
+DraftCardCoverMixin.lua
+DraftActionButtonMixin.lua
+
+DraftTemplates.xml
+Draft.xml

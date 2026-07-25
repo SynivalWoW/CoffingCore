@@ -1,0 +1,132 @@
+## Interface: 30300
+## Title: |cffb98cffLoom|r Compatibility Shim
+## Notes: Emulates custom-client C_* / Enum APIs on a stock 3.3.5 client so
+##  the bundled CoffingQuest UIs load.
+## Author: CoffingQuest
+## LoadOnDemand: 0
+## SavedVariables: LoomWardrobeCollectedCache
+
+# Embedded Astrolabe (HD-client map-pin library) — merged from the former standalone
+# !Astrolabe addon; loads first so map-pin consumers (Loom checkpoints) have it ready.
+Libs\Astrolabe\DongleStub.lua
+Libs\Astrolabe\AstrolabeMapMonitor.lua
+Libs\Astrolabe\Astrolabe.lua
+
+shim.lua
+compat.lua
+AtlasInfo.lua
+atlas.lua
+# Retail-only widget METHODS on stock 3.3.5 widget metatables (Narcissus retroport;
+# same probe-and-extend mechanism atlas.lua uses). Real impls where 3.3.5 allows.
+retail_widgets.lua
+# ── ported Ascension SharedXML framework (faithful copies + fw_shims preamble) ──
+fw_shims.lua
+# Retail-API compat stubs (GroupUtil/FlowContainer/RegisterAddonMessagePrefix + CompactRaidFrame
+# mixins) so pre-existing retail-port addons (CoffingQuest_RaidFrames, GuildLevels) load silently on
+# stock 3.3.5, plus a ScrollingEdit cursorOffset guard that kills the Blizzard error-frame x1300+ recursion.
+retail_compat.lua
+# Real SharedXML\TypeExtensions\math.lua (verbatim) — the M* math family (MSaturate/MClamp/
+# MLerp/MApprox/MRound/…) + math.* extensions + Lerp/Clamp/Round/Saturate globals. Loads right
+# after fw_shims (supersedes its math.NearlyEquals stub identically) and BEFORE Scroll — the
+# MinimalScrollListBar scrollbar SetValue calls MSaturate during HybridScrollFrame_CreateButtons,
+# so without it the SpellList Init crashed (leaving the list uninitialized + rows part-built).
+fw_math.lua
+# Real Ascension SharedXML\Enum.lua (verbatim + a CoffingQuest fallback appendix). Loads
+# AFTER shim.lua (whose auto-vivify pre-populate is harmlessly overwritten) and after
+# fw_shims (real EnumUtil superset wins), BEFORE Scroll/domain/CA files so they see the
+# CORRECT string/bitmask enum values (CALearnResult/GameMode/CharacterAdvancementFlag/…)
+# the verbatim CharacterAdvancementUtil compares against. Without this, auto-vivified
+# integers silently broke node classification, game-mode gating, and confirm-reasons.
+Enum.lua
+# SOUNDKIT + GameTooltip_GenericTooltip — shared runtime globals every bundled
+# Ascension UI's XML <OnClick>/<OnEnter> references; must load before fw_templates.xml.
+fw_soundkit.lua
+fw_const.lua
+fw_mixin.lua
+fw_function.lua
+fw_timer.lua
+fw_callbackregistry.lua
+fw_pools.lua
+fw_dataprovider.lua
+# ── Ascension SharedXML Scroll framework (verbatim copies) — ScrollListMixin /
+#    ScrollListItemBaseMixin + Ascension's extended HybridScrollFrame. The real
+#    Character Advancement talent grid + browser build their mixins from these at
+#    file-load (CreateFromMixins(ScrollListMixin)); without them those files abort.
+#    Deps already satisfied above: CreateFromMixins (fw_mixin), EnumUtil.MakeEnum +
+#    math.NearlyEquals (fw_shims). Scroll.xml <Include>s HybridScrollFrame/ScrollList/ScrollFrame. ──
+# ButtonStateBehaviorMixin (SharedXML) — MinimalScrollListBar.lua does
+# CreateFromMixins(ButtonStateBehaviorMixin) at file load, so it must exist first.
+ButtonStateBehavior.lua
+Scroll\Scroll.xml
+# ── SLICE "framework": AppearanceUI mixin/util backing the foundation lacks.
+#    Must load BEFORE fw_templates.xml (its OnLoad handlers call OnEventToMethod /
+#    TabSystemTabMixin / NineSlicePanelMixin / PortraitFrame_Set*). ──
+fw_eventutil.lua
+fw_uiutil.lua
+fw_nineslice.lua
+fw_modelmixin.lua
+fw_tabsystem.lua
+# Ascension_AppearanceUI external-template closure (RaisedPortraitFrame, SearchBox,
+# FilterDropDownButton, BetterStatusBar, TabSystem tabs, shared buttons, etc.).
+# Backing mixins (TabSystemTabMixin/NineSlicePanelMixin/FilterDropDownButtonMixin/
+# OnEventToMethod/PortraitFrame_Set*) are provided by other !LoomShim slices.
+# Ascension GameFont*Outline* fonts (SharedXML\CustomFontStyles.xml, not loaded here) rooted in stock
+# bases, registered as REAL <Font> objects so CA/enchant templates' inherits="GameFont*Outline*" resolve
+# at XML parse time (the _G aliases can't — inherits= reads the font registry, not _G). Fixes the CA
+# currency "Font not set" abort. MUST precede fw_templates.xml (which itself inherits the outline fonts).
+ca_fonts.xml
+fw_templates.xml
+# Real Ascension SharedXML\SharedTemplates.lua (verbatim) + CoffingQuest glue: the icon
+# widget mixins the CA node buttons / rarity bar / headers use — BorderIconTemplateMixin
+# (SetBorderTexture/SetBorderOffset/SetOverlay*), SpellIconTemplateMixin (UseQuality),
+# ItemIconTemplateMixin — plus GetUIScale/UseParentLevel/MagicButton_OnLoad,
+# RarityGemContainerMixin no-ops, RAID_CLASS_COLORS:WrapText, and a SetMaskedTexture
+# fallback. Needs fw_mixin + fw_callbackregistry (loaded above).
+ca_widgets.lua
+# Real Ascension SharedXML\SharedTemplates.xml (3.3.5-compatible; no mixin= attr) — the
+# icon TEMPLATES (BorderIconTemplate w/ Icon/IconBorder/Overlay/Highlight regions,
+# SpellIconTemplate, ItemIconTemplate, ...) that OnLoad-MixinAndLoadScripts the mixins in
+# ca_widgets.lua above. Its own <Script SharedTemplates.lua> was stripped (ca_widgets is
+# that file). REPLACES the incomplete BorderIconTemplate stand-in removed from fw_templates.xml.
+SharedTemplates.xml
+# ── LoomPanel: shared CoffingQuest "Synastria" panel chrome (dark frame + stone banner +
+#    red nicebutton art + search + FauxScroll list + top-tab nav + side-rail). The Loom Hub
+#    and every hosted Synastria system are built from this. ──
+LoomPanel.lua
+LoomPanel.xml
+fw_itemloader.lua
+net.lua
+collections.lua
+fw_appearanceutil.lua
+fw_appearance_compat.lua
+fw_appearance_gaps.lua
+illusions.lua
+advancement.lua
+enchants.lua
+manastorm.lua
+mythicplus.lua
+wildcard.lua
+buildcreator.lua
+challenges.lua
+extras.lua
+# ── Real Ascension Character Advancement util/constants layer (from patch-B.MPQ) ──
+#    ItemData (FrameXML/Data/Items.lua) + ca_gaps (hero-layout override, CLASS_SPEC_ORDER,
+#    BuildCreatorUtil/BorderIcon/ThreeSlice) + the verbatim FrameXML CharacterAdvancementUtil
+#    (40 methods) and SharedXML ClassInfoUtil. Load order: ItemData -> ca_gaps (defines
+#    IsDefaultClass=false, C_Player) -> ClassInfoUtil -> CharacterAdvancementUtil (reads
+#    IsDefaultClass()/table.invert at file scope, so it MUST come last).
+ItemData.lua
+ca_gaps.lua
+ClassInfoUtil.lua
+CharacterAdvancementUtil.lua
+# CA render/populate-path gap fillers (from the dependency-closure pass): missing plain
+# globals + font aliases + CurrencyBarMixin/SpellListItemMixin/IgnoreLayout mixins (ca_stubs),
+# then the missing inherited templates (ca_extra_templates). ca_stubs first so the mixins
+# exist for the templates' OnLoad MixinAndLoadScripts.
+ca_stubs.lua
+ca_extra_templates.xml
+# Phase 3 (2026-07-14): OldSpecializationButtonTemplate + Simple/PopupButtonTemplate closure so
+# Ascension_EnchantCollection's manager list item resolves for the CA window's Mystic Enchant tab.
+# .lua (mixin + GameFontHighlightSmallOutline alias) BEFORE .xml (templates that reference both).
+ca_enchant_closure.lua
+ca_enchant_closure.xml

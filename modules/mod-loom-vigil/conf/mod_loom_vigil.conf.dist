@@ -1,0 +1,171 @@
+#
+# mod-tower-of-souls — CoffingQuest — THE LAST VIGIL
+# Copy to your config dir as  mod_tower_of_souls.conf  and adjust as needed.
+#
+# A guild-named, endless objective-defense survival mode at the Black Temple
+# exterior (map 530, Shadowmoon Valley). Each run is phased (per group); players
+# insert at the back and defend the Lich Phylactery objective while besiegers
+# pour in from three spawn rings (Center / East / West) and collapse onto it.
+# The objective has HP (scales with group level, capped), regenerates slowly,
+# fully heals on each wave clear, and its death ENDS THE RUN. Difficulty scales
+# every wave; every 10th wave is a boss wave. (RelocateAfterWave is retired — it
+# is a fixed last stand.)
+#
+# Player commands:  .vigil enter | .vigil leave | .vigil status | .vigil start
+#                   (.tower* remain as back-compat aliases)
+#
+
+[worldserver]
+
+########################################################################
+# Master
+########################################################################
+# Master switch for the whole module (1 = on).
+LoomVigil.Enable = 1
+
+# Minimum player level required to enter (0 = no requirement). Default is now 1 so
+# leveling characters can run Vigil: per-wave caches band automatically by level
+# (bands 0-4 while leveling, band 5 endgame at 80).
+LoomVigil.RequiredLevel = 1
+
+########################################################################
+# Wave / spawn pacing
+########################################################################
+# Enemies per pack.
+LoomVigil.MobsPerPack = 20
+
+# Packs spawned per wave (MobsPerPack * PacksPerWave = enemies per wave).
+LoomVigil.PacksPerWave = 3
+
+# Seconds between packs within a wave (staggered spawn).
+LoomVigil.PackIntervalSeconds = 10
+
+# Wave length in seconds (after which the next wave auto-starts). 300 = 5 min.
+LoomVigil.WaveDurationSeconds = 300
+
+# After clearing this many waves, the whole run relocates from the Icecrown
+# Citadel staging area to the Ulduar entrance (Storm Peaks). 0 = never relocate.
+LoomVigil.RelocateAfterWave = 25
+
+# Radius (yards) of the ring around the staging pad that enemies spawn within.
+LoomVigil.SpawnRadius = 25.0
+
+# Extra seconds a wave's surviving/dead enemies linger before auto-despawn,
+# added on top of WaveDurationSeconds.
+LoomVigil.MobDespawnGraceSeconds = 30
+
+########################################################################
+# Difficulty scaling (per wave beyond wave 1)
+########################################################################
+# Percent extra enemy max-HP added per wave (e.g. 5 => wave 10 mobs have +45% HP).
+LoomVigil.HpPerWavePct = 5.0
+
+# Percent extra enemy melee damage added per wave.
+LoomVigil.DamagePerWavePct = 3.0
+
+########################################################################
+# Rewards  (Soul-Shards + Ser Coffington's Coins)
+########################################################################
+# Soul-Shards / Coins granted to each participant per cleared wave.
+# NOTE: the code default is 0 (no reward), so WITHOUT these lines the Tower
+# gives nothing. The values below are sane starting points — tune to taste.
+LoomVigil.RewardShardPerWave = 2
+LoomVigil.RewardCoinPerWave = 5
+
+# Bonus Soul-Shards / Coins on boss waves (a boss spawns every 10th wave).
+LoomVigil.RewardBossBonusShards = 10
+LoomVigil.RewardBossBonusCoins = 25
+
+########################################################################
+# Reward inheritance — per-wave XP + Manastorm Reliquary caches
+########################################################################
+# On each wave clear, every participant gains direct experience: a fraction of
+# their own "XP to next level" bar, scaled by the wave number just cleared.
+# (0.02 = 2% of the next-level bar per wave * wave number.) Capped chars are
+# skipped automatically.
+LoomVigil.XpPctPerWave = 0.02
+
+# On each wave clear, grant every participant an OPENABLE Manastorm Reliquary
+# cache token, chosen by their class archetype and level band (handled by
+# mod-loom's core). 1 = on, 0 = off.
+LoomVigil.Caches.Enable = 1
+
+# Extra caches granted on a boss-wave clear (every 10th wave), on top of the
+# normal one.
+LoomVigil.BossBonusCaches = 1
+
+########################################################################
+# Run / membership
+########################################################################
+# A downed member is auto-removed from the active run after this many ms.
+LoomVigil.MemberAutoRemoveMs = 120000
+
+# Level requirement applied only under the admin test flag (0 = none).
+LoomVigil.RequiredLevelForTests = 0
+
+# Pre-start countdown length, in seconds.
+LoomVigil.CountdownSeconds = 30
+
+# Show the pre-start countdown (1 = on, 0 = off).
+LoomVigil.EnableCountdown = 1
+
+########################################################################
+# The Last Vigil — defended objective (Lich Phylactery)
+########################################################################
+# HP per average group level. A level-80 group reaches the cap below; lower-level
+# groups scale down. (6,250,000 * 80 = 500,000,000.)
+LoomVigil.ObjectiveHpPerLevel = 6250000
+
+# Hard cap on the objective's HP.
+LoomVigil.ObjectiveHpCap = 500000000
+
+# Threat seeded onto each besieger for the objective at spawn (so they siege it
+# unless a player out-threats). Higher = harder for players to peel mobs off.
+LoomVigil.ObjectiveThreat = 3000000
+
+# Objective self-regen, as a percent of its max HP per second (in AND out of
+# combat). 0.001 = 0.001%/s (~5,000 HP/s at the 500M cap).
+LoomVigil.ObjectiveRegenPctPerSec = 0.001
+
+########################################################################
+# The Last Vigil — cross-system ties (guild level + stronghold)
+########################################################################
+# Each cleared wave awards the run's guild XP (mod-guild-levels), scaled by the
+# wave number; boss waves grant a bonus. Set Enable=0 to decouple.
+LoomVigil.GuildXpEnable    = 1
+LoomVigil.GuildXpPerWave   = 500
+LoomVigil.GuildXpBossBonus = 750
+
+# A cut of each wave's reward is ADDITIVELY tithed to the guild's stronghold
+# treasury (mod-guild-village): Coins -> bulk, Soul-Shards -> rare (Souls). This
+# does NOT reduce the players' own payout. Set Enable=0 to decouple.
+LoomVigil.TitheEnable    = 1
+LoomVigil.TitheCoinPct   = 0.10
+LoomVigil.TitheShardPct  = 0.10
+
+# Loop-closer: the guild's level fortifies the defended objective (+% max HP per
+# guild level). This is what makes Vigil-fed guild progression visibly help the
+# next Vigil. 0 = off. (2.0 = +50% objective HP at guild level 25.)
+LoomVigil.ObjectiveGuildLevelHpPct = 2.0
+
+########################################################################
+# Enemy catalog overrides (OPTIONAL)
+########################################################################
+# By default the enemy roster is loaded from the SQL table
+# `tower_of_souls_enemies` (db-world), falling back to built-in, DB-verified
+# level-80 defaults. You may override any type here with a comma-separated list
+# of creature_template.entry values. Leave blank to use SQL/defaults.
+#
+# Entries must be hostile to players (faction with the Player group as an enemy,
+# e.g. 14 / 16) or the enemies will not aggro.
+#
+#   Types: Vrykul, Beasts, Scourge, Demons
+#
+# LoomVigil.Enemies.Vrykul  = 28349,28350,31635
+# LoomVigil.Enemies.Beasts  = 26683,26685,26686,27228
+# LoomVigil.Enemies.Scourge = 28242,32178,31468,32499
+# LoomVigil.Enemies.Demons  = 31518,32230,33806,34815
+LoomVigil.Enemies.Vrykul  = ""
+LoomVigil.Enemies.Beasts  = ""
+LoomVigil.Enemies.Scourge = ""
+LoomVigil.Enemies.Demons  = ""

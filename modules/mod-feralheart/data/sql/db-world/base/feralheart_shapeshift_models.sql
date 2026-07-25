@@ -1,0 +1,95 @@
+-- CoffingQuest — mod-feralheart
+-- player_shapeshift_model entries for the Feralheart (Predator Cat) form.
+-- Maps ShapeshiftID 107 (FORM_DRUID_FERALCLAW) to CreatureDisplayInfo IDs.
+--
+-- The canonical druid races (Night Elf 4, Tauren 6) select a cat-pelt
+-- variant from the player's appearance (hair color / skin color), exactly
+-- like the original WotLK cat form.  Because CoffingQuest is ARAC (any race
+-- may be a Druid), every other playable race also gets a sensible default
+-- row at CustomizationID 255 so the form always resolves to a model.
+--
+-- GenderID 2 = GENDER_NONE (applies to both male and female).
+--
+-- Placeholder display IDs (replace once the Feralheart cat models are baked):
+--   80010 Crimson  | 80012 Obsidian | 80013 Spectral | 80014 Sand
+--
+-- Run against `acore_world`.
+
+-- ============================================================================
+-- Clean up any previous entries for the Feralheart form
+-- ============================================================================
+--
+-- ============================================================================
+-- NEUTRALIZED 2026-07-02 (while moving into data/sql/db-world/base for the
+-- auto-updater) -- DO NOT RE-ENABLE THE PER-RACE INSERTS.
+-- ============================================================================
+-- The ACTIVE 4th-tree forms take their models from SpellShapeshiftForm.dbc
+-- (packed in patch-t.mpq). For that DBC fallback to win,
+-- `player_shapeshift_model` must have NO rows for ShapeshiftID 103-115 --
+-- which mod-loom's mod_loom_fixes_world.sql guarantees (it DELETEs 103-115).
+-- The per-race INSERTs below used PLACEHOLDER ModelIDs that do not resolve to
+-- real CreatureDisplayInfo rows; re-applying them would (a) fight
+-- mod_loom_fixes_world.sql and (b) show broken/invisible form models.
+-- Same treatment as the mod-arrakoa / mod-gronnwalker files (2026-06-13).
+-- The clean-up DELETE below is kept (idempotent); the INSERTs are commented
+-- out for reference only.
+-- ============================================================================
+DELETE FROM `player_shapeshift_model` WHERE `ShapeshiftID` = 107;
+
+-- ============================================================================
+-- NIGHT ELF (Race 4) — variant selected by HAIR COLOR
+--   Colors 0,1,2 → Crimson | 3 → Obsidian | 4,5 → Spectral | 6,7,8 → Sand
+-- ============================================================================
+-- INSERT INTO `player_shapeshift_model` (`ShapeshiftID`, `RaceID`, `CustomizationID`, `GenderID`, `ModelID`) VALUES
+-- (107, 4, 0, 2, 80010),   -- Hair 0 → Crimson Cat
+-- (107, 4, 1, 2, 80010),   -- Hair 1 → Crimson Cat
+-- (107, 4, 2, 2, 80010),   -- Hair 2 → Crimson Cat
+-- (107, 4, 3, 2, 80012),   -- Hair 3 → Obsidian Cat
+-- (107, 4, 4, 2, 80013),   -- Hair 4 → Spectral Cat
+-- (107, 4, 5, 2, 80013),   -- Hair 5 → Spectral Cat
+-- (107, 4, 6, 2, 80014),   -- Hair 6 → Sand Cat
+-- (107, 4, 7, 2, 80014),   -- Hair 7 → Sand Cat
+-- (107, 4, 8, 2, 80014),   -- Hair 8 → Sand Cat
+-- (107, 4, 255, 2, 80010); -- Default → Crimson Cat
+
+-- -- ============================================================================
+-- -- TAUREN (Race 6) — variant selected by SKIN COLOR
+-- --   Colors 0-4 → Crimson | 5-9 → Obsidian | 10-13 → Spectral | 14-18 → Sand
+-- -- ============================================================================
+-- INSERT INTO `player_shapeshift_model` (`ShapeshiftID`, `RaceID`, `CustomizationID`, `GenderID`, `ModelID`) VALUES
+-- (107, 6, 0, 2, 80010),
+-- (107, 6, 1, 2, 80010),
+-- (107, 6, 2, 2, 80010),
+-- (107, 6, 3, 2, 80010),
+-- (107, 6, 4, 2, 80010),
+-- (107, 6, 5, 2, 80012),
+-- (107, 6, 6, 2, 80012),
+-- (107, 6, 7, 2, 80012),
+-- (107, 6, 8, 2, 80012),
+-- (107, 6, 9, 2, 80012),
+-- (107, 6, 10, 2, 80013),
+-- (107, 6, 11, 2, 80013),
+-- (107, 6, 12, 2, 80013),
+-- (107, 6, 13, 2, 80013),
+-- (107, 6, 14, 2, 80014),
+-- (107, 6, 15, 2, 80014),
+-- (107, 6, 16, 2, 80014),
+-- (107, 6, 17, 2, 80014),
+-- (107, 6, 18, 2, 80014),
+-- (107, 6, 255, 2, 80010); -- Default → Crimson Cat
+
+-- -- ============================================================================
+-- -- ARAC fallback — one default Crimson Cat row per remaining playable race,
+-- -- so a Druid of any race always resolves to a Feralheart model.
+-- --   1 Human, 2 Orc, 3 Dwarf, 5 Undead, 7 Gnome, 8 Troll, 10 Blood Elf,
+-- --   11 Draenei  (Night Elf 4 and Tauren 6 are covered above).
+-- -- ============================================================================
+-- INSERT INTO `player_shapeshift_model` (`ShapeshiftID`, `RaceID`, `CustomizationID`, `GenderID`, `ModelID`) VALUES
+-- (107, 1,  255, 2, 80010),   -- Human    → Crimson Cat
+-- (107, 2,  255, 2, 80012),   -- Orc      → Obsidian Cat
+-- (107, 3,  255, 2, 80014),   -- Dwarf    → Sand Cat
+-- (107, 5,  255, 2, 80012),   -- Undead   → Obsidian Cat
+-- (107, 7,  255, 2, 80013),   -- Gnome    → Spectral Cat
+-- (107, 8,  255, 2, 80010),   -- Troll    → Crimson Cat
+-- (107, 10, 255, 2, 80013),   -- Blood Elf→ Spectral Cat
+-- (107, 11, 255, 2, 80014);   -- Draenei  → Sand Cat

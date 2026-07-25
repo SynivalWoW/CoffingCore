@@ -1,0 +1,25 @@
+## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFEnchant Collection|r
+## Notes: Mystic Enchant Collection
+## Author: Ascension Team
+## Version: 1.0.0
+## LoadOnDemand: 1
+## Dependencies: Ascension_Collections, AscensionUI
+## SavedVariablesPerCharacter: Ascension_EnchantCollection_CDB
+
+FrameTemplates.xml
+FrameTemplateMixins.lua
+Slots\ProgressBar.lua
+Slots\SlotFrameArchitectTab.lua
+Slots\SlotFrameSlotMixin.lua
+Slots\SlotFrameSlotTab.lua
+Slots\SlotFrameReforgeTab.lua
+Slots\SlotFrame.lua
+Collection\ScrollListItemMixin.lua
+Collection\CollectionButtonMixin.lua
+Collection\CollectionFrameCollectionTab.lua
+Collection\CollectionFrameScrollsTab.lua
+Collection\CollectionFrameMixin.lua
+Manager\SpecManager.lua
+Manager\SpecManagerButtonMixin.lua
+EnchantCollection.lua

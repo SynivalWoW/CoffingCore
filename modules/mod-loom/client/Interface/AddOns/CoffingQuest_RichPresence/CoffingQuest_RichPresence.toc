@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: CoffingQuest |cffb98cffRich Presence|r
+## Notes: Live Discord Rich Presence via AwesomeWotlk (in-process). Set your Discord App ID at the top of RichPresence.lua.
+## Author: CoffingQuest
+## Version: 1.0
+RichPresence.lua

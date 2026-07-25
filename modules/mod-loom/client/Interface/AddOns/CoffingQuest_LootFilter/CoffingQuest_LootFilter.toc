@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: |cffc94aFFLoom|r Loot Filter
+## Notes: Account-wide Auto-Loot + Loot Filter (Synastria-style) on the LoomPanel framework.
+## Author: CoffingQuest
+## Dependencies: !LoomShim
+
+CoffingQuest_LootFilter.lua

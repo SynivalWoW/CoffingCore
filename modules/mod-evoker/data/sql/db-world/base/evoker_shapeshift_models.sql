@@ -1,0 +1,57 @@
+-- CoffingQuest — mod-evoker
+-- player_shapeshift_model entries for the Evoker "Dragon Form" (Form 104).
+--
+-- The Evoker is a Mage 4th-tree; on CoffingQuest every race can be a Mage
+-- (ARAC), so one row per race is provided with GenderID 2 (GENDER_NONE →
+-- applies to BOTH male and female) and CustomizationID 0 as the catch-all.
+-- A single sensible display is used per race; swap ModelID for per-race
+-- dragon skins later if desired.
+--
+-- ModelID 80009 = placeholder Red Dragon CreatureDisplayInfo (80000-80008 are
+-- already taken by the Windsaber/Carnage Haranir forms — this avoids collision).
+-- If you later import distinct draconic models, only the ModelID needs changing.
+--
+-- Run against `acore_world`.
+--
+-- Form 104 = Dragon Form → display 80009
+
+-- ============================================================================
+-- Clean up any previous entries for the Dragon Form
+-- ============================================================================
+--
+-- ============================================================================
+-- NEUTRALIZED 2026-07-02 (while moving into data/sql/db-world/base for the
+-- auto-updater) -- DO NOT RE-ENABLE THE PER-RACE INSERTS.
+-- ============================================================================
+-- The ACTIVE 4th-tree forms take their models from SpellShapeshiftForm.dbc
+-- (packed in patch-t.mpq). For that DBC fallback to win,
+-- `player_shapeshift_model` must have NO rows for ShapeshiftID 103-115 --
+-- which mod-loom's mod_loom_fixes_world.sql guarantees (it DELETEs 103-115).
+-- The per-race INSERTs below used PLACEHOLDER ModelIDs that do not resolve to
+-- real CreatureDisplayInfo rows; re-applying them would (a) fight
+-- mod_loom_fixes_world.sql and (b) show broken/invisible form models.
+-- Same treatment as the mod-arrakoa / mod-gronnwalker files (2026-06-13).
+-- The clean-up DELETE below is kept (idempotent); the INSERTs are commented
+-- out for reference only.
+-- ============================================================================
+DELETE FROM `player_shapeshift_model` WHERE `ShapeshiftID` = 104;
+
+-- ============================================================================
+-- One catch-all row per playable race (CustomizationID 0, GenderID 2).
+--   Alliance: Human 1, Dwarf 3, Night Elf 4, Gnome 7, Draenei 11, Worgen 22*
+--   Horde:    Orc 2, Undead 5, Tauren 6, Troll 8, Blood Elf 10, Goblin 9*
+--   (Worgen/Goblin only matter if those races are enabled; harmless otherwise.)
+-- ============================================================================
+-- INSERT INTO `player_shapeshift_model` (`ShapeshiftID`, `RaceID`, `CustomizationID`, `GenderID`, `ModelID`) VALUES
+-- (104,  1, 0, 2, 80009),   -- Human       → Red Dragon
+-- (104,  2, 0, 2, 80009),   -- Orc         → Red Dragon
+-- (104,  3, 0, 2, 80009),   -- Dwarf       → Red Dragon
+-- (104,  4, 0, 2, 80009),   -- Night Elf   → Red Dragon
+-- (104,  5, 0, 2, 80009),   -- Undead      → Red Dragon
+-- (104,  6, 0, 2, 80009),   -- Tauren      → Red Dragon
+-- (104,  7, 0, 2, 80009),   -- Gnome       → Red Dragon
+-- (104,  8, 0, 2, 80009),   -- Troll       → Red Dragon
+-- (104,  9, 0, 2, 80009),   -- Goblin      → Red Dragon
+-- (104, 10, 0, 2, 80009),   -- Blood Elf   → Red Dragon
+-- (104, 11, 0, 2, 80009),   -- Draenei     → Red Dragon
+-- (104, 22, 0, 2, 80009);   -- Worgen      → Red Dragon

@@ -1,0 +1,81 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
+https://raw.githubusercontent.com/Ascension-Addons/UI.xsd/main/UI.xsd">
+    <!-- Templates the real Ascension CA XMLs inherit that a stock 3.3.5 client + the shim
+         lack (verified missing by grep in the CA dependency-closure pass). Minimal stand-ins:
+         each just needs to EXIST (and expose the parentKeys the CA lua indexes) so the CA
+         XML parses / CreateFrame succeeds. AutoCastShineTemplate is stock 3.3.5 - NOT redefined. -->
+
+    <!-- CollapsibleHeaderTemplate: Browser CASpellTagTemplate inherits it; code sets .Text. -->
+    <Frame name="CollapsibleHeaderTemplate" virtual="true">
+        <Size x="200" y="20"/>
+        <Layers>
+            <Layer level="ARTWORK">
+                <FontString name="$parentText" parentKey="Text" inherits="GameFontNormal" justifyH="LEFT">
+                    <Anchors><Anchor point="LEFT" x="4" y="0"/></Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+    </Frame>
+
+    <!-- RedButtonTemplate: SaveChangesButton inherits it. Stock UIPanelButton stand-in
+         (real one uses RedButton*Texture atlases 3.3.5 lacks). Functional, just not red. -->
+    <Button name="RedButtonTemplate" inherits="UIPanelButtonTemplate" virtual="true">
+        <Size x="129" y="38"/>
+    </Button>
+
+    <!-- SquareIconButtonTemplate: Footer UndoButton inherits it; its OnLoad indexes self.Icon
+         (that was the [Undo] .Icon nil error) - expose the Icon region. -->
+    <Button name="SquareIconButtonTemplate" virtual="true">
+        <Size x="32" y="32"/>
+        <Layers>
+            <Layer level="ARTWORK">
+                <Texture parentKey="Icon" setAllPoints="true"/>
+            </Layer>
+        </Layers>
+        <NormalTexture file="Interface\Buttons\UI-Common-MouseHilight"/>
+        <HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
+    </Button>
+
+    <!-- IgnoreLayoutIndexHorizontalLayoutFrame: CATalentChoiceSelectionTemplate inherits it.
+         Real one = CreateFromMixins(HorizontalLayoutMixin) (retail layout engine); the empty
+         IgnoreLayoutIndexHorizontalLayoutMixin (ca_stubs.lua) is enough to construct it. -->
+    <Frame name="IgnoreLayoutIndexHorizontalLayoutFrame" virtual="true">
+        <Scripts>
+            <OnLoad>MixinAndLoadScripts(self, "IgnoreLayoutIndexHorizontalLayoutMixin")</OnLoad>
+        </Scripts>
+    </Frame>
+
+    <!-- SpellListItemTemplate: the SideBar "My Spells" ScrollList row (SetupSideBarTabs does
+         SetTemplate("SpellListItemTemplate") -> the "couldn't find inherited node" error). The
+         real one (FrameXML/SpellListItem.xml + a 26 KB SpellListItemMixin) is heavy chrome that
+         pulls SettingsGearButton/SharedGoldRedButton/SharedButton + many editing-transaction
+         APIs — deferred until the user can iterate live. This minimal row inherits the Scroll
+         base (base OnLoad does Mixin(self, ScrollListItemBaseMixin)) + the essence labels + an
+         Icon. 3.3.5 CHAINS derived OnLoads after the base's, so the added OnLoad safely mixes in
+         the no-op SpellListItemMixin (ca_stubs.lua) — giving rows Init/SetData/Update/etc. so the
+         ScrollList's per-row populate can't nil-error. Rows render sparse until the real port. -->
+    <Button name="SpellListItemTemplate" inherits="ScrollListItemTextTemplate" virtual="true">
+        <Size x="226" y="40"/>
+        <Layers>
+            <Layer level="OVERLAY">
+                <FontString name="$parentEssenceText" parentKey="EssenceText" justifyH="RIGHT" hidden="true" inherits="GameFontNormal">
+                    <Anchors><Anchor point="TOPRIGHT" x="-8" y="-4"/></Anchors>
+                </FontString>
+                <FontString name="$parentRarityGemText" parentKey="RarityGemText" justifyH="RIGHT" hidden="true" inherits="GameFontNormal">
+                    <Anchors><Anchor point="TOPRIGHT" x="-6" y="-22"/></Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button name="$parentIcon" parentKey="Icon" enableMouse="false" inherits="SpellIconTemplate">
+                <Size x="32" y="32"/>
+                <Anchors><Anchor point="LEFT" x="4" y="0"/></Anchors>
+            </Button>
+        </Frames>
+        <Scripts>
+            <OnLoad>
+                if MixinAndLoadScripts and SpellListItemMixin then MixinAndLoadScripts(self, "SpellListItemMixin") end
+            </OnLoad>
+        </Scripts>
+    </Button>
+</Ui>

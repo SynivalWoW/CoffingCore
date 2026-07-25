@@ -1,0 +1,67 @@
+-- CoffingQuest — mod-elune
+-- player_shapeshift_model entries for the "Elune's Wrath" Moonkin (Elune) Form.
+-- Maps ShapeshiftID 109 (FORM_DRUID_ELUNE) to a CreatureDisplayInfo model per
+-- race, so the player morphs into a Moonkin owlbeast when entering the form —
+-- exactly how the original WotLK Moonkin Form (SpellShapeshiftForm) works.
+--
+-- CustomizationID = 0 and GenderID = 2 (GENDER_NONE) means "one model for the
+-- whole race regardless of gender / appearance" — the simplest sensible row.
+-- Placeholder display IDs 80020-80031 are reserved for the Elune Moonkin
+-- skins; the orchestrator points these at the real CreatureDisplayInfo rows
+-- (or you may repoint them at retail Moonkin displays 15374 / 15375 etc.).
+--
+-- On an ARAC server ANY race can be a Druid, so a fallback row is supplied for
+-- every playable race; the four classic Druid races get their own skins and
+-- the rest share the Night Elf Moonkin model.
+--
+-- Run against `acore_world`.
+
+-- ============================================================================
+-- Clean up any previous entries for the Elune (Moonkin) form
+-- ============================================================================
+--
+-- ============================================================================
+-- NEUTRALIZED 2026-07-02 (while moving into data/sql/db-world/base for the
+-- auto-updater) -- DO NOT RE-ENABLE THE PER-RACE INSERTS.
+-- ============================================================================
+-- The ACTIVE 4th-tree forms take their models from SpellShapeshiftForm.dbc
+-- (packed in patch-t.mpq). For that DBC fallback to win,
+-- `player_shapeshift_model` must have NO rows for ShapeshiftID 103-115 --
+-- which mod-loom's mod_loom_fixes_world.sql guarantees (it DELETEs 103-115).
+-- The per-race INSERTs below used PLACEHOLDER ModelIDs that do not resolve to
+-- real CreatureDisplayInfo rows; re-applying them would (a) fight
+-- mod_loom_fixes_world.sql and (b) show broken/invisible form models.
+-- Same treatment as the mod-arrakoa / mod-gronnwalker files (2026-06-13).
+-- The clean-up DELETE below is kept (idempotent); the INSERTs are commented
+-- out for reference only.
+-- ============================================================================
+DELETE FROM `player_shapeshift_model` WHERE `ShapeshiftID` = 109;
+
+-- ============================================================================
+-- One model per race (GenderID 2 = GENDER_NONE → both male and female).
+--   Night Elf (4)   → 80020  (classic owlkin)
+--   Tauren   (6)    → 80021  (taurchidna owlbeast)
+--   Worgen   (22)   → 80022
+--   Troll    (8)    → 80023
+-- All other playable races fall back to the Night Elf Moonkin model (80020).
+-- ============================================================================
+-- INSERT INTO `player_shapeshift_model`
+--     (`ShapeshiftID`, `RaceID`, `CustomizationID`, `GenderID`, `ModelID`) VALUES
+-- -- Classic Druid races (own skins)
+-- (109,  4, 0, 2, 80020),   -- Night Elf  → Night Elf Moonkin
+-- (109,  6, 0, 2, 80021),   -- Tauren     → Tauren Moonkin
+-- (109, 22, 0, 2, 80022),   -- Worgen     → Worgen Moonkin
+-- (109,  8, 0, 2, 80023),   -- Troll      → Troll Moonkin
+-- -- ARAC fallbacks (share the Night Elf Moonkin model)
+-- (109,  1, 0, 2, 80020),   -- Human
+-- (109,  2, 0, 2, 80020),   -- Orc
+-- (109,  3, 0, 2, 80020),   -- Dwarf
+-- (109,  5, 0, 2, 80020),   -- Undead
+-- (109,  7, 0, 2, 80020),   -- Gnome
+-- (109, 10, 0, 2, 80020),   -- Blood Elf
+-- (109, 11, 0, 2, 80020),   -- Draenei
+-- (109, 12, 0, 2, 80020),   -- Dark Iron / custom (Dwarf clone)
+-- (109, 18, 0, 2, 80020),   -- Amani Troll (custom)
+-- (109, 19, 0, 2, 80020),   -- Amani Exiles (custom)
+-- (109, 20, 0, 2, 80020),   -- High Elf (custom)
+-- (109, 21, 0, 2, 80020);   -- Mag'har (custom)

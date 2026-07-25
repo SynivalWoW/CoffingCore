@@ -1,0 +1,42 @@
+-- CoffingQuest — mod-arrakoa
+-- player_shapeshift_model entries for the Arrakoa dual forms.
+--
+--   ShapeshiftID 110 = Aspect (sun / healer)  → CreatureDisplayInfo 80000
+--   ShapeshiftID 111 = Shade  (shadow caster) → CreatureDisplayInfo 80001
+--
+-- Display IDs 80000 / 80001 are placeholders — swap them for the real baked
+-- Arrakoa (sun / shade) CreatureDisplayInfo IDs once the models are imported.
+-- Because every race/gender shares a single Arrakoa model per form, we use one
+-- catch-all row (CustomizationID 255) per race, with GenderID 2 = GENDER_NONE so
+-- the row applies to both male and female characters.
+--
+-- CoffingQuest is all-races-all-classes (ARAC), so Priest — and therefore this
+-- tree — can be played on every race; rows are provided for all 10 + DK race 8
+-- coverage via the catch-all is unnecessary (DK is not a Priest).  Races listed
+-- are the 10 base playable races (Human 1, Orc 2, Dwarf 3, Night Elf 4,
+-- Undead 5, Tauren 6, Gnome 7, Troll 8, Blood Elf 10, Draenei 11).
+--
+-- Run against `acore_world`.
+--
+-- ============================================================================
+-- NEUTRALIZED 2026-06-13 — DO NOT RE-ENABLE THE PER-RACE INSERTS.
+-- ============================================================================
+-- The ACTIVE Arrakoa forms are driven by the mod-loom trees: Oracle form spell
+-- 224010 -> ShapeshiftID 110 (Aspect) and Shadow form spell 235005 ->
+-- ShapeshiftID 111 (Shade). Their MODELS come from SpellShapeshiftForm.dbc:
+--   row 110 CreatureDisplayID_1 = 80017 (arakkoa2.m2)
+--   row 111 CreatureDisplayID_1 = 80018
+-- (packed in patch-t.mpq). For that DBC fallback to win, `player_shapeshift_model`
+-- must have NO rows for ShapeshiftID 110/111 — which mod_loom_fixes_world.sql
+-- guarantees (it DELETEs 103-115).
+--
+-- The original per-race INSERTs below used WRONG placeholder ModelIDs 80000/80001
+-- (which are mod-windsaber's cat-form display range, NOT the Arrakoa displays) —
+-- so they would (a) fight mod_loom_fixes_world.sql and (b) show the wrong/invisible
+-- model. They are removed; the DBC CreatureDisplayID_1 (80017/80018) now wins.
+--
+-- (This bare sql/ dir is NOT scanned by the AC auto-updater — only data/sql/db-world/**
+-- is — so this file is already inert in normal deploys; this is belt-and-suspenders.)
+-- ============================================================================
+DELETE FROM `player_shapeshift_model` WHERE `ShapeshiftID` IN (110, 111);
+-- (no INSERTs — DBC SpellShapeshiftForm.dbc rows 110/111 CreatureDisplayID_1 = 80017/80018 win)

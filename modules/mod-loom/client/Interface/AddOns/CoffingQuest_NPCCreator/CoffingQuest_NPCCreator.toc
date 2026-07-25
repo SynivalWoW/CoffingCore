@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: CoffingQuest NPC Creator
+## Notes: GM-only in-game NPC Creator (mirror-image player-race NPCs). Appearance + Equipment + Stats + Behavior editor over the LoomNpcCreator server (opcodes 2720-2726). Embeds in the Loom Hub.
+## OptionalDeps: !LoomShim, LoomHub, LoomWardrobe, Ascension_AppearanceUI
+LoomNpcAppearanceRanges.lua
+CoffingQuest_NPCCreator.lua

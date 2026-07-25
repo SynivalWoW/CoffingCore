@@ -1,0 +1,11 @@
+﻿## Interface: 30300
+## Title: |cffc94affCoffingQuest|r |cffFFFFFFAppearance UI|r
+## Notes:  Custom Transmogrification UI
+## Author: Ascension Team
+## LoadOnDemand: 1
+## Version: 1.0.0
+## Dependencies: Ascension_Collections
+
+AppearanceTemplates.xml
+AppearanceUI.xml
+

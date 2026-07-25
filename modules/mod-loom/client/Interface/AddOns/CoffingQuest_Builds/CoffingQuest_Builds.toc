@@ -1,0 +1,5 @@
+## Interface: 30300
+## Title: |cffc94affCoffingQuest|r Builds
+## Notes: Native Build Library panel (browse, bookmark, rate, activate, publish) over the LoomBuildLibrary server. Embeds in the Loom Hub.
+## OptionalDeps: !LoomShim, LoomHub
+CoffingQuest_Builds.lua

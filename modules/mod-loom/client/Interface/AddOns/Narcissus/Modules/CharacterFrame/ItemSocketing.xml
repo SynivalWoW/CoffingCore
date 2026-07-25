@@ -1,0 +1,308 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="ItemSocketing.lua" />
+    <Script file="GemExtractor.lua" />
+    <Button name="NarciGemSlotTemplate" parentKey="GemSlot" hidden="true" virtual="true">
+        <Size x="30" y="30" />
+        <HitRectInsets>
+            <AbsInset left="8" right="8" top="4" bottom="4" />
+        </HitRectInsets>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture parentKey="GemBorderShadow" hidden="true" file="Interface\AddOns\Narcissus\Art\GemBorder\GemBorderMask">
+                    <Size x="54" y="54" />
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" x="0" y="0" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="BORDER" textureSubLevel="2">
+                <Texture parentKey="GemBorder" hidden="false">
+                    <Size x="54" y="54" />
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" x="0" y="0" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="BORDER" textureSubLevel="1">
+                <Texture parentKey="GemIcon" hidden="true">
+                    <Size x="10" y="10" />
+                </Texture>
+            </Layer>
+        </Layers>
+        <Animations>
+            <AnimationGroup parentKey="animIn">
+                <Alpha startDelay="0.1" fromAlpha="0" toAlpha="1" duration="0.2" order="1" />
+                <Scripts>
+                    <OnFinished>
+						self:GetParent():SetAlpha(1);
+					</OnFinished>
+                </Scripts>
+            </AnimationGroup>
+            <AnimationGroup parentKey="animOut">
+                <Alpha startDelay="0.1" fromAlpha="1" toAlpha="0" duration="0.2" order="1" />
+                <Scripts>
+                    <OnFinished>
+						self:GetParent():Hide();
+						self:GetParent():SetAlpha(0);
+					</OnFinished>
+                </Scripts>
+            </AnimationGroup>
+        </Animations>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self.GemIcon and self.GemIcon:GetParent()) and (self.GemIcon and self.GemIcon:GetParent()).GemBorder); if __t then self.GemIcon:SetPoint("CENTER", __t, "CENTER", 0, 0); end end
+        </OnLoad>
+        </Scripts>
+    </Button>
+    <Button name="NarciClickableGemSlotTemplate" inherits="NarciGemSlotTemplate" useParentLevel="true" parentKey="GemSlot" virtual="true">
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self.GemIcon and self.GemIcon:GetParent()) and (self.GemIcon and self.GemIcon:GetParent()).GemBorder); if __t then self.GemIcon:SetPoint("CENTER", __t, "CENTER", 0, 0); end end
+            Mixin(self, "NarciGemSlotMixin");
+        </OnLoad>
+            <OnEnter> self:OnEnter(motion); </OnEnter>
+            <OnLeave> self:OnLeave(motion); </OnLeave>
+            <OnClick> self:OnClick(button, down); </OnClick>
+        </Scripts>
+    </Button>
+    <Frame name="NarciGearEnhancementTooltipTemplate" clipChildren="false" virtual="true" Alpha="0">
+        <Size x="180" y="48" />
+        <Layers>
+            <Layer level="ARTWORK" textureSubLevel="2">
+                <Texture parentKey="Icon" Alpha="1">
+                    <TexCoords left="0.05" right="0.95" top="0.14" bottom="0.86" />
+                    <Size x="60" y="48" />
+                    <Anchors>
+                        <Anchor point="RIGHT" relativePoint="RIGHT" x="0" y="0" />
+                    </Anchors>
+                </Texture>
+                <Texture parentKey="IconMask" hWrapMode="CLAMPTOWHITE" vWrapMode="CLAMPTOWHITE" hidden="true">
+					</Texture>
+            </Layer>
+            <Layer level="BACKGROUND" textureSubLevel="2">
+                <Texture parentKey="Background" setAllPoints="true">
+                    <Color a="1" r="0.05" g="0.05" b="0.05" />
+                </Texture>
+                <Texture parentKey="WhiteStrip">
+                    <Size y="16" />
+                    <Color r="0.8" g="0.8" b="0.8" a="0.8" />
+                    <Anchors>
+                        <Anchor point="TOPLEFT" relativePoint="BOTTOMLEFT" />
+                        <Anchor point="TOPRIGHT" relativePoint="BOTTOMRIGHT" />
+                    </Anchors>
+                </Texture>
+                <Texture parentKey="TailMask" hWrapMode="CLAMPTOWHITE" vWrapMode="CLAMPTOWHITE" hidden="true">
+                    <Size x="60" y="80" />
+                    <Anchors>
+                        <Anchor point="RIGHT" relativePoint="LEFT" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="OVERLAY" textureSubLevel="3">
+                <Texture setAllPoints="true" parentKey="Border0">
+                    <Size x="40" y="40" />
+                    <Anchors>
+                        <Anchor point="LEFT" relativePoint="LEFT" x="8" />
+                    </Anchors>
+                </Texture>
+                <FontString inherits="NarciFontMedium12" justifyH="LEFT" justifyV="BOTTOM" hidden="false" parentKey="Bonus" maxLines="1">
+                    <Color r="0.92" g="0.92" b="0.92" />
+                    <Size x="180" />
+                    <Anchors>
+                        <Anchor point="BOTTOMLEFT" relativePoint="LEFT" x="0" y="1" />
+                    </Anchors>
+                </FontString>
+                <FontString inherits="NarciFontNormal10White" justifyH="LEFT" justifyV="TOP" hidden="false" parentKey="ItemName">
+                    <Color r="1" g="1" b="1" />
+                    <Anchors>
+                        <Anchor point="TOPLEFT" relativePoint="LEFT" x="0" y="-3" />
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Scripts>
+
+		</Scripts>
+    </Frame>
+    <Button name="Narci_GearEnhancement_Tooltip" inherits="NarciGearEnhancementTooltipTemplate" frameStrata="FULLSCREEN">
+        <Frames>
+            <Frame parentKey="SpareGemFrame">
+                <Size x="16" y="16" />
+                <Layers>
+                    <Layer level="OVERLAY">
+                        <FontString inherits="NarciTooltipDescriptionFontRegularBlack" parentKey="Text" justifyV="MIDDLE">
+                            <Size y="16" />
+                            <Anchors>
+                                <Anchor point="LEFT" relativePoint="LEFT" x="0" />
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                    <Layer level="ARTWORK">
+                        <Texture parentKey="ColorBlock" hidden="true">
+                            <Size x="12" y="12" />
+                            <Color r="0" g="0" b="0" />
+                        </Texture>
+                    </Layer>
+                    <Layer level="OVERLAY">
+                        <FontString inherits="NarciFontNormal9" parentKey="More" justifyH="CENTER" justifyV="MIDDLE" hidden="true">
+                            <Size y="16" />
+                            <Color r="0.8" g="0.8" b="0.8" />
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self and self:GetParent()) and (self and self:GetParent()).WhiteStrip); if __t then self:SetPoint("LEFT", __t, "LEFT", 0, 0); end end
+            do local __t = ((self.More and self.More:GetParent()) and (self.More and self.More:GetParent()).ColorBlock); if __t then self.More:SetPoint("CENTER", __t, "CENTER", 0, 0); end end
+        </OnLoad>
+                </Scripts>
+            </Frame>
+        </Frames>
+    </Button>
+    <Frame name="Narci_ItemSocketing_GemFrame" inherits="NarciGemSlotTemplate" parentKey="GemFrame" frameStrata="TOOLTIP" frameLevel="20">
+        <Size x="30" y="30" />
+        <Layers>
+            <Layer level="OVERLAY" textureSubLevel="5">
+                <Texture parentKey="Bling" file="Interface\AddOns\Narcissus\Art\GemBorder\GemSlotHighlight" hidden="false" Alpha="0">
+                    <TexCoords left="0" right="0.5" top="0" bottom="1" />
+                    <Size x="60" y="60" />
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" x="0" y="0" />
+                    </Anchors>
+                    <Animations>
+                        <AnimationGroup parentKey="FadeOut">
+                            <Alpha startDelay="1.4" fromAlpha="1" toAlpha="0" duration="0.5" order="1" />
+                            <Scripts>
+							</Scripts>
+                        </AnimationGroup>
+                    </Animations>
+                </Texture>
+                <Texture parentKey="Flare" file="Interface\AddOns\Narcissus\Art\GemBorder\GemSlotHighlight" hidden="false" Alpha="0">
+                    <TexCoords left="0.5" right="1" top="0" bottom="1" />
+                    <Size x="72" y="72" />
+                    <Animations>
+                        <AnimationGroup parentKey="Rotate">
+                            <Alpha fromAlpha="0" toAlpha="1" duration="0.2" order="1" />
+                            <Alpha startDelay="0.8" fromAlpha="1" toAlpha="0" duration="0.5" order="1" />
+                            <Rotation degrees="45" duration="1.5" order="1" />
+                            <Scripts>
+                                <OnPlay>
+									self:GetParent():SetAlpha(1);
+									local root = self:GetParent():GetParent()
+									root.Bling:SetAlpha(1);
+									root.Bling.FadeOut:Play();
+									root.GemBorder:SetTexture(nil);
+									root.GemIcon:SetTexture(nil);
+								</OnPlay>
+                                <OnStop>
+									self:GetParent():SetAlpha(0);
+									self:GetParent():GetParent().Bling:SetAlpha(0);
+								</OnStop>
+                            </Scripts>
+                        </AnimationGroup>
+                    </Animations>
+                </Texture>
+                <Texture parentKey="Pulse" file="Interface\AddOns\Narcissus\Art\GemBorder\Domination\Pulse" hidden="false" Alpha="0" alphaMode="ADD">
+                    <Size x="64" y="64" />
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" x="0" y="0" />
+                    </Anchors>
+                    <Animations>
+                        <AnimationGroup parentKey="Shrink">
+                            <Alpha fromAlpha="0" toAlpha="0" duration="0" order="1" />
+                            <Alpha fromAlpha="0" toAlpha="1" duration="0.25" order="2" />
+                            <Scale duration="0.25" smoothing="IN_OUT" order="2" scaleX="0.666667" scaleY="0.666667" />
+                            <Alpha fromAlpha="1" toAlpha="1" duration="2" order="3" />
+                        </AnimationGroup>
+                        <AnimationGroup parentKey="Expand">
+                            <Alpha fromAlpha="1" toAlpha="0" duration="0.25" order="1" />
+                            <Scale scaleX="2" scaleY="2" duration="0.25" smoothing="IN_OUT" order="1" />
+                        </AnimationGroup>
+                    </Animations>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            do local __t = ((self.GemIcon and self.GemIcon:GetParent()) and (self.GemIcon and self.GemIcon:GetParent()).GemBorder); if __t then self.GemIcon:SetPoint("CENTER", __t, "CENTER", 0, 0); end end
+            do local __t = ((self.Flare and self.Flare:GetParent()) and (self.Flare and self.Flare:GetParent()).GemIcon); if __t then self.Flare:SetPoint("CENTER", __t, "CENTER", 0, 0); end end
+            self.GemIcon:Show();
+        </OnLoad>
+            <OnHide>
+				self:Hide();
+			</OnHide>
+        </Scripts>
+    </Frame>
+    <Button name="NarciItemSocketingActionButton" inherits="SecureActionButtonTemplate" parent="NarciSecureFrameContainer" hidden="true">
+        <Size x="240" y="48" />
+        <Layers>
+            <Layer level="OVERLAY">
+                <FontString inherits="NarciFontMedium12" justifyH="CENTER" justifyV="MIDDLE" parentKey="Label">
+                    <Anchors>
+                        <Anchor point="CENTER" />
+                    </Anchors>
+                </FontString>
+                <Texture parentKey="ArrowLeft" file="Interface\AddOns\Narcissus\Art\Widgets\Domination\LabelArrows">
+                    <TexCoords left="0" right="0.5" top="0" bottom="1" />
+                    <Size x="10" y="10" />
+                    <Animations>
+                        <AnimationGroup parentKey="Close">
+                            <Translation offsetX="2" duration="0.12" smoothing="OUT" order="1" />
+                            <Translation offsetX="0" duration="10" order="2" />
+                        </AnimationGroup>
+                        <AnimationGroup parentKey="Expand">
+                            <Translation offsetX="2" duration="0" order="1" />
+                            <Translation offsetX="-12" duration="0.5" smoothing="IN_OUT" order="2" />
+                            <Alpha fromAlpha="1" toAlpha="0" startDelay="0.1" duration="0.4" order="2" />
+                            <Translation offsetX="10" duration="0" order="3" />
+                            <Alpha fromAlpha="0" toAlpha="1" duration="0.25" order="4" />
+                        </AnimationGroup>
+                    </Animations>
+                </Texture>
+                <Texture parentKey="ArrowRight" file="Interface\AddOns\Narcissus\Art\Widgets\Domination\LabelArrows">
+                    <TexCoords left="0.5" right="1" top="0" bottom="1" />
+                    <Size x="10" y="10" />
+                    <Animations>
+                        <AnimationGroup parentKey="Close">
+                            <Translation offsetX="-2" duration="0.12" smoothing="OUT" order="1" />
+                            <Translation offsetX="0" duration="10" order="2" />
+                        </AnimationGroup>
+                        <AnimationGroup parentKey="Expand">
+                            <Translation offsetX="-2" duration="0" order="1" />
+                            <Translation offsetX="12" duration="0.5" smoothing="IN_OUT" order="2" />
+                            <Alpha fromAlpha="1" toAlpha="0" startDelay="0.1" duration="0.4" order="2" />
+                            <Translation offsetX="-10" duration="0" order="3" />
+                            <Alpha fromAlpha="0" toAlpha="1" duration="0.25" order="4" />
+                        </AnimationGroup>
+                    </Animations>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Animations>
+            <AnimationGroup parentKey="FadeIn">
+                <Alpha fromAlpha="0" toAlpha="1" duration="0.2" />
+            </AnimationGroup>
+        </Animations>
+        <Scripts>
+            <OnLoad>
+            --[[CQ335]]
+            Mixin(self, "NarciItemSocketingActionButtonMixin");
+            do local __t = ((self.ArrowLeft and self.ArrowLeft:GetParent()) and (self.ArrowLeft and self.ArrowLeft:GetParent()).Label); if __t then self.ArrowLeft:SetPoint("RIGHT", __t, "LEFT", -2, 0.5); end end
+            do local __t = ((self.ArrowRight and self.ArrowRight:GetParent()) and (self.ArrowRight and self.ArrowRight:GetParent()).Label); if __t then self.ArrowRight:SetPoint("LEFT", __t, "RIGHT", 2, 0.5); end end
+            self:OnLoad();
+        </OnLoad>
+            <OnEnter> self:OnEnter(motion); </OnEnter>
+            <OnLeave> self:OnLeave(motion); </OnLeave>
+            <OnShow> self:OnShow(); </OnShow>
+            <OnHide> self:OnHide(); </OnHide>
+            <OnEvent> self:OnEvent(event, ...); </OnEvent>
+            <OnEnable> self:OnEnable(); </OnEnable>
+            <OnDisable> self:OnDisable(); </OnDisable>
+            <PreClick> self:PreClick(button, down); </PreClick>
+        </Scripts>
+    </Button>
+</Ui>
