@@ -1,5 +1,0 @@
-## Interface: 30300
-## Title: CoffingQuest Affix Collection
-## Notes: Native Affix Collection panel (browse by tier, buy/unlock, select + apply to gear) over the mod-loom-loot affix store. Embeds in the Loom Hub.
-## OptionalDeps: !LoomShim, LoomHub, Loom
-CoffingQuest_Affixes.lua

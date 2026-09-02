@@ -1,7 +1,0 @@
-## Interface: 30300
-## Title: Loom Hub
-## Notes: One embedded window for every CoffingQuest system — Worldsoul, Talents, Ascendance, Torment, Tower, Ser Coffington's Realm, Wardrobe, Prestige, Professions (plus systems still being wired in).
-## OptionalDeps: Loom, CoffingQuest_Torment, CoffingQuest_Prestige, CoffingQuest_Professions, CoffingQuest_Enchants, LoomWardrobe, CoffingQuest_Advancement, CoffingQuest_Advancement_Grid, CoffingQuest_MythicPlus, CoffingQuest_Challenges, CoffingQuest_Builds
-## SavedVariables: LoomHubDB
-LoomHub.lua
-LoomHub_Preload.lua

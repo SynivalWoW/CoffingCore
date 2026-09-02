@@ -1,5 +1,0 @@
-## Interface: 30300
-## Title: |cffc94affCoffingQuest|r Challenges
-## Notes: Native Challenges & Trials panel over the LoomChallenges server. Embeds in the Loom Hub.
-## OptionalDeps: !LoomShim, LoomHub
-CoffingQuest_Challenges.lua

@@ -1,8 +1,0 @@
-## Interface: 30300
-## Title: |cffc94affCoffingQuest|r Mythic Plus
-## Notes: Native Mythic+ panel (keystone, run tracker, affixes, bests) over the LoomMythicPlus server. Embeds in the Loom Hub.
-## OptionalDeps: !LoomShim, LoomHub
-## SavedVariables: CoffingQuestMythicButtonDB
-## SavedVariablesPerCharacter: CoffingQuestMythicPlusDB
-CoffingQuest_MythicPlus.lua
-MythicButton.lua

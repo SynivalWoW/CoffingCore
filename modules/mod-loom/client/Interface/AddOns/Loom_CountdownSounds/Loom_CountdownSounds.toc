@@ -1,8 +1,0 @@
-## Interface: 30300
-## Title: Loom Countdown Sounds
-## Notes: Plays the countdown tick/finish sounds on Realm / Mythic+ / Challenge start countdowns.
-## Author: CoffingQuest
-## Version: 1.0
-## SavedVariables: LoomCountdownSoundsDB
-
-Loom_CountdownSounds.lua

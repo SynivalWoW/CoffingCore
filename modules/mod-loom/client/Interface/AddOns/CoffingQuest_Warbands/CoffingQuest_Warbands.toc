@@ -1,5 +1,0 @@
-## Interface: 30300
-## Title: CoffingQuest Warbands
-## Notes: Account-wide Bank / Currency / Reputation / XP Bonus panel. Embeds in the Loom Hub.
-## OptionalDeps: !LoomShim, LoomHub
-CoffingQuest_Warbands.lua

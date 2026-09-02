@@ -1,6 +1,0 @@
-## Interface: 30300
-## Title: CoffingQuest Prestige
-## Notes: Prestige panel — account rank, hardcore unlocks, and the prestige action.
-## OptionalDeps: LoomHub
-## SavedVariables: CoffingQuestPrestigeDB
-CoffingQuest_Prestige.lua

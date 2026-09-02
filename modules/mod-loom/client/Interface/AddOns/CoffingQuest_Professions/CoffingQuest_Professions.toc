@@ -1,8 +1,0 @@
-## Interface: 30300
-## Title: CoffingQuest Professions
-## Notes: Crafting suite buttons (Disenchant/Mill/Prospect all) for the CoffingQuest WS5 server module.
-## Author: CoffingQuest
-## Version: 1.0.0
-## SavedVariables: CoffingQuest_ProfessionsDB
-
-CoffingQuest_Professions.lua
