@@ -1,8 +1,0 @@
-## Interface: 30300
-## Title: |cffc94aFFLoom|r Resource Bank
-## Notes: Account-wide fungible item VAULT (Synastria-style) on the LoomPanel framework.
-## Author: CoffingQuest
-## Dependencies: !LoomShim
-## SavedVariables: LoomResourceBankDB
-
-CoffingQuest_ResourceBank.lua

@@ -1,6 +1,0 @@
-## Interface: 30300
-## Title: |cffc94affCoffingQuest|r Advancement
-## Notes: Native Character Advancement panel (categories + abilities + essence) over the LoomAdvancement server. Embeds in the Loom Hub.
-## OptionalDeps: !LoomShim, LoomHub
-CoffingQuest_Advancement.lua
-CoffingQuest_AdvancementCA.lua

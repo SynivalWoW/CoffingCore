@@ -1,7 +1,0 @@
-## Interface: 30300
-## Title: |cffc94aFFLoom|r Full Name
-## Notes: RPHeaven-style full character name (First / Middle / Last) — entered here, shown at character select.
-## Author: CoffingQuest
-## Dependencies: !LoomShim
-
-CoffingQuest_FullName.lua

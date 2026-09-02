@@ -1,8 +1,0 @@
-## Interface: 30300
-## Title: CoffingQuest |cff8cffb9FormBar|r
-## Notes: Stance-bar parity for CoffingQuest custom shapeshift forms (Windsaber/Carnage/DireCarnage/Gronn/Arrakoa). Highlights the active custom form, surfaces its signature abilities, and pages the action bar out of combat.
-## Author: CoffingQuest
-## Version: 1.0
-## SavedVariablesPerCharacter: CoffingQuestFormBarDB
-
-CoffingQuest_FormBar.lua

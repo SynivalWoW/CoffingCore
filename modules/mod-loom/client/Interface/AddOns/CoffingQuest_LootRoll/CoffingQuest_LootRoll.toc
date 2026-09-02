@@ -1,9 +1,0 @@
-## Interface: 30300
-## Title: CoffingQuest Loot Roll
-## Notes: Group-loot auto-roll (need/greed/disenchant/pass) with a full boolean rule engine
-## Author: CoffingQuest
-## Version: 1.0
-## SavedVariables: CoffingQuestLootRollDB
-## DefaultState: enabled
-
-CoffingQuest_LootRoll.lua

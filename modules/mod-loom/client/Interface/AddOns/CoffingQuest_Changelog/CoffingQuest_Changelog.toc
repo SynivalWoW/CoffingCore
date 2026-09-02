@@ -1,7 +1,0 @@
-## Interface: 30300
-## Title: |cffc94aFFLoom|r Changelog
-## Notes: In-game "Updates" panel (Synastria-style) — dated server changelog entries with + bullets.
-## Author: CoffingQuest
-## Dependencies: !LoomShim
-
-CoffingQuest_Changelog.lua
