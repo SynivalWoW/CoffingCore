@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "name": "Mulgore Grimtotem Disguise: the client rows drop the green ghost state visual",
+  "contract": [
+    "Client Spell.dbc gives both disguises (256709, 256710) SpellVisual 278464, whose state kit plays GreenGhost_state.",
+    "The client's spell rows carry both disguises with SpellVisual 364269, the same impact kit only.",
+    "Reading the client rows does not establish how the client renders the aura."
+  ],
+  "timeout_ms": 60000,
+  "location": {
+    "map": 1,
+    "x": -3619.49,
+    "y": -959.45,
+    "z": 205.057,
+    "o": 0
+  },
+  "players": [
+    {
+      "id": "client",
+      "race": 6,
+      "class": 1,
+      "level": 10
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 6000
+    },
+    {
+      "action": "assert",
+      "label": "The warrior disguise row carries the impact-only visual",
+      "actor": "client",
+      "metric": "client_spell_row_u32",
+      "spell": 256709,
+      "index": 131,
+      "equals": 364269
+    },
+    {
+      "action": "assert",
+      "label": "The guard disguise row carries the impact-only visual",
+      "actor": "client",
+      "metric": "client_spell_row_u32",
+      "spell": 256710,
+      "index": 131,
+      "equals": 364269
+    }
+  ]
+}

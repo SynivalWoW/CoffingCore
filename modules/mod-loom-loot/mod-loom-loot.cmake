@@ -1,0 +1,5 @@
+if(MODULE_MOD-LOOM-LOOT STREQUAL "static" AND MODULE_MOD-LOOM STREQUAL "static")
+    target_compile_definitions(modules PRIVATE MOD_LOOM_LOOT_BRIDGE)
+elseif(NOT MODULE_MOD-LOOM-LOOT STREQUAL "disabled")
+    message(STATUS "Loom loot runs without Hub controls: the bridge requires both Loom modules to be static")
+endif()

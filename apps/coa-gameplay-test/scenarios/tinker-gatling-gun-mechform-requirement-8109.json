@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "name": "Gatling Gun tooltip states its Mechform requirement (#8109)",
+  "contract": "#8109: Gatling Gun 500213 is learned early but rejected outside the Mechsuit (SPELL_FAILED_ONLY_MOUNTED), while its tooltip names no requirement; only its Mechsuit:-prefixed bar neighbours hint at the form lock. Build: Mechsuit 801384 already documents the Scrap Shot transformation, so only the Gatling line is published, following the Soulrend pattern (white requirement line inside the form aura, red outside). CLIENT ROW asserts fail pre-fix. The Soulrend 573316 control proves the client rows are read.",
+  "timeout_ms": 90000,
+  "players": [
+    {
+      "id": "tinker",
+      "race": 1,
+      "class": 28,
+      "level": 60
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "label": "Let spawn AI and level scaling settle",
+      "ms": 7000
+    },
+    {
+      "action": "assert",
+      "label": "CLIENT ROW: Gatling Gun (500213) carries the Mechform line",
+      "actor": "tinker",
+      "metric": "client_spell_row_contains",
+      "spell": 500213,
+      "text": "Requires Mechform",
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "CONTROL: the client's Soulrend row still carries its own requirement line",
+      "actor": "tinker",
+      "metric": "client_spell_row_contains",
+      "spell": 573316,
+      "text": "Requires Soul Infusion",
+      "equals": 1
+    }
+  ]
+}

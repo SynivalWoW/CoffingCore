@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "name": "Guardian Advance's stomp has no warrior stance requirement in the client data (#6475)",
+  "contract": [
+    "Advance 500170 swaps itself for its stomp 500673 so pressing it again stomps. 500673 still carries the warrior's",
+    "Battle and Defensive Stance requirement in Spell.dbc; AscensionGuardian::ApplyContracts clears it for the server",
+    "(info->Stances = 0), but the client kept its own row, greyed the stomp out with 'Requires Battle Stance, Defensive",
+    "Stance' and would not cast it, so Advance could not be recast. The client's spell rows now carry the",
+    "server's Stances and StancesNot and include 500673. Expected: the client's stomp row has",
+    "Stances (word 12) 0."
+  ],
+  "timeout_ms": 60000,
+  "players": [
+    {"id": "guardian", "race": 1, "class": 18, "level": 80}
+  ],
+  "steps": [
+    {"action": "wait", "label": "Let the login settle", "ms": 7000},
+    {
+      "action": "assert", "label": "The client has the stomp's spell row", "actor": "guardian",
+      "metric": "client_spell_row_u32", "spell": 500673, "index": 0, "equals": 500673
+    },
+    {
+      "action": "assert", "label": "It carries no stance requirement", "actor": "guardian",
+      "metric": "client_spell_row_u32", "spell": 500673, "index": 12, "equals": 0
+    }
+  ]
+}

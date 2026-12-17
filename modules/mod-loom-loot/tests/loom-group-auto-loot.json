@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "name": "Group Loot collects only the assigned player's common corpse drop",
+  "contract": "On an enabled realm the assigned looter receives Turtle Meat even when another group member lands the kill. A full bag on the next assigned looter must not release their turn to a party member with space.",
+  "timeout_ms": 90000,
+  "vanity_ownership": { "unlock_all": false, "starter_items": [] },
+  "location": { "map": 0, "x": -9791.9, "y": -2219.1, "z": 58.627, "o": 3.14 },
+  "players": [
+    { "id": "leader", "race": 1, "class": 25, "level": 60 },
+    { "id": "member", "race": 1, "class": 25, "level": 60 }
+  ],
+  "steps": [
+    { "action": "group", "actor": "leader", "target": "member", "loot_method": 3 },
+    { "action": "wait", "ms": 3000 },
+    { "action": "summon", "actor": "member", "entry": 2408, "as": "first", "distance": 4 },
+    { "action": "attack_nearby", "actor": "member", "entry": 2408, "kill": true },
+    { "action": "assert", "actor": "first", "metric": "alive", "equals": 0, "within_ms": 2000 },
+    { "action": "assert", "actor": "leader", "metric": "item_count", "item": 3712, "min": 1, "within_ms": 2000 },
+    { "action": "assert", "actor": "member", "metric": "item_count", "item": 3712, "equals": 0 },
+    { "action": "destroy_item", "actor": "leader", "item": 3712 },
+    { "action": "fill_bags", "actor": "member", "slots": 0 },
+    { "action": "summon", "actor": "member", "entry": 2408, "as": "second", "distance": 4 },
+    { "action": "attack_nearby", "actor": "member", "entry": 2408, "kill": true },
+    { "action": "assert", "actor": "second", "metric": "alive", "equals": 0, "within_ms": 2000 },
+    { "action": "wait", "ms": 400 },
+    { "action": "assert", "actor": "leader", "metric": "item_count", "item": 3712, "equals": 0 },
+    { "action": "assert", "actor": "member", "metric": "item_count", "item": 3712, "equals": 0 },
+    { "action": "loot_creature", "actor": "member", "target": "second" },
+    { "action": "assert", "actor": "member", "metric": "loot_count", "item": 3712, "min": 1 },
+    { "action": "close_loot", "actor": "member" }
+  ]
+}

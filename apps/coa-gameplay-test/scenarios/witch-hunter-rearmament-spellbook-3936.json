@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "name": "Rearmament is assigned to the Houndmaster spellbook category (#3936)",
+  "contract": [
+    "CharacterAdvancement 7422 grants Rearmament 805738 in the Darkness tab, Houndmaster specialization 11.",
+    "SkillLine 59 is Houndmaster; 58 is Boltslinger. The original SkillLineAbility row 89485 incorrectly used 58; the corrected row ships in the client data and is not observed here.",
+    "This checks native talent acquisition and that it survives a relog, not rendered client UI."
+  ],
+  "timeout_ms": 60000,
+  "players": [
+    {"id": "hunter", "race": 1, "class": 15, "level": 60}
+  ],
+  "steps": [
+    {"action": "specialization", "actor": "hunter", "id": 11},
+    { "action": "advancement_rank", "actor": "hunter", "entry": 34540, "rank": 2 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 7875, "rank": 2 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 30396, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 29163, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 9414, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 7418, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 7414, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 6334, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 34532, "rank": 2 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 29984, "rank": 2 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 34530, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 34528, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 34527, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 34524, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 31161, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 30188, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 30185, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 29162, "rank": 1 },
+    { "action": "advancement_rank", "actor": "hunter", "entry": 29161, "rank": 1 },
+    {"action": "advancement_rank", "actor": "hunter", "entry": 7422, "rank": 1},
+    {
+      "action": "assert", "label": "The Houndmaster talent grants Rearmament", "actor": "hunter",
+      "metric": "knows_spell", "spell": 805738, "equals": 1, "within_ms": 3000
+    },
+    {"action": "relog", "actor": "hunter"},
+    {
+      "action": "assert", "label": "The purchased talent survives relog", "actor": "hunter",
+      "metric": "knows_spell", "spell": 805738, "equals": 1
+    }
+  ]
+}

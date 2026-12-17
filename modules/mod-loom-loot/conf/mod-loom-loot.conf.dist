@@ -1,0 +1,12 @@
+[worldserver]
+
+# Automatically collect claimable creature loot. Characters may opt out in Loom Hub.
+LoomLoot.Enable = 1
+# Additional corpse pickup/retry radius in yards; 0 disables scanning, maximum 100.
+# A direct eligible kill does not use this radius.
+LoomLoot.CorpseScanRadius = 20
+
+# Automatic outdoor beast skinning, herbs, ore and ordinary world chests.
+# Instant gathering radius in game yards (0 disables; default 25, maximum 100).
+# Manual gathering is unchanged. Uses the character's Loom auto-loot preference.
+LoomLoot.GatherRadius = 25

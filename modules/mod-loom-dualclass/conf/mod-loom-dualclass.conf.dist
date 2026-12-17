@@ -1,0 +1,37 @@
+[worldserver]
+
+########################################################################################################################
+# LOOM DUAL-CLASS
+#
+#    Loom.Secondary.RuneCostRanks
+#        Description: Release the reviewed Death Knight ranks whose spells carry a RuneCostID.
+#                     Their rune cost is paid with the caster's primary resource.
+#                     Disabling also suspends ranks already purchased; the receipts stay in place.
+#        Default:     0 - Disabled
+#                     1 - Enabled
+########################################################################################################################
+
+Loom.Secondary.RuneCostRanks = 0
+
+########################################################################################################################
+#    Loom.Secondary.PreviewRuneSpell
+#        Description: Development preview. Projects this POWER_RUNE spell for a game master
+#                     account with a Death Knight secondary, without releasing the reviewed
+#                     ranks. 0 disables. The spell is not purchased or persisted; its cast
+#                     still pays the converted rune cost.
+#        Default:     0
+#        Example:     1149998 (Death Strike rank 1)
+########################################################################################################################
+
+Loom.Secondary.PreviewRuneSpell = 0
+
+########################################################################################################################
+#    Loom.CharacterSelectTitles
+#        Description: Emit the dual-class pair for each character on the character selection
+#                     screen. The server only appends the marker; it needs the client
+#                     CharacterSelect patch shipped with the module to render it.
+#        Default:     0 - Disabled
+#                     1 - Enabled
+########################################################################################################################
+
+Loom.CharacterSelectTitles = 0

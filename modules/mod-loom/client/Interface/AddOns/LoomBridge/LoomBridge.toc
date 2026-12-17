@@ -1,0 +1,13 @@
+## Interface: 30300
+## Title: Loom Bridge
+## Notes: CoAC Loom addon transport; gameplay systems are enabled only by server capability.
+## Author: CoffingQuest
+## Version: 0.3
+## SavedVariables: LoomHubTheme
+
+LoomBridge.lua
+LoomPerks.lua
+LoomPairNames.lua
+LoomBoardWire.lua
+LoomHub.lua
+LoomXPBar.lua

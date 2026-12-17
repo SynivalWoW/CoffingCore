@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "name": "Ashen Tablet's item query names stone-tablet display 3108 (#6749)",
+  "contract": [
+    "The client Item.dbc has no row for Ashen Tablet 9302130, a Sunstrider Isle class-letter item whose",
+    "item_template already sets display 3108, the INV_Misc_StoneTablet_04 icon, shared with its siblings",
+    "Bone-Bound Codex 9302123 and Runed Tablet 9302132.",
+    "The client data carries the item row with DisplayInfoID 3108, which is not observed here;",
+    "the item query response (0x0058) names display 3108.",
+    "Expected before: the query names no display at all."
+  ],
+  "timeout_ms": 60000,
+  "location": {
+    "map": 0,
+    "x": -9465,
+    "y": 64,
+    "z": 56,
+    "o": 0
+  },
+  "players": [
+    {
+      "id": "hero",
+      "race": 1,
+      "class": 12,
+      "level": 10
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "label": "Let the first world entry settle",
+      "ms": 7000
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 9302130
+    },
+    {
+      "action": "client_packet",
+      "actor": "hero",
+      "opcode": 86,
+      "consumed": false,
+      "fields": [
+        {
+          "u32": 9302130
+        }
+      ]
+    },
+    {
+      "action": "assert",
+      "label": "The item query response names display 3108",
+      "actor": "hero",
+      "metric": "server_packet_u32",
+      "opcode": 88,
+      "row": 9302130,
+      "offset": 16,
+      "skip_strings": 4,
+      "index": 0,
+      "equals": 3108,
+      "within_ms": 2000
+    }
+  ]
+}
