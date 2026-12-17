@@ -1079,6 +1079,25 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "INSERT INTO loom_progress_wallet (scope, owner, earned_xp) VALUES (?, ?, ?) "
         "ON DUPLICATE KEY UPDATE earned_xp = IF(earned_xp <= 18446744073709551615 - VALUES(earned_xp), "
         "earned_xp + VALUES(earned_xp), earned_xp)", CONNECTION_ASYNC);
+    // Hero progression is a per-character track. These statements never read
+    // the selected wallet mode and never touch loom_progress_wallet.
+    PrepareStatement(CHAR_SEL_LOOM_HERO_PROGRESS,
+        "SELECT h.earned_xp, h.spent_xp FROM (SELECT 1) seed "
+        "LEFT JOIN loom_hero_progress h ON h.guid = ?", CONNECTION_BOTH);
+    PrepareStatement(CHAR_INS_LOOM_HERO_AWARD,
+        "INSERT INTO loom_hero_progress (guid, earned_xp) VALUES (?, ?) "
+        "ON DUPLICATE KEY UPDATE earned_xp = IF(earned_xp <= 18446744073709551615 - VALUES(earned_xp), "
+        "earned_xp + VALUES(earned_xp), earned_xp)", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_UPD_LOOM_HERO_DEBIT,
+        "UPDATE loom_hero_progress SET spent_xp = spent_xp + ?, last_debit_id = ? "
+        "WHERE guid = ? AND spent_xp <= earned_xp DIV 10 "
+        "AND earned_xp DIV 10 - spent_xp >= ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_INS_LOOM_HERO_DEBIT,
+        "INSERT INTO loom_progress_debit (operation_id, actor_guid, scope, owner, amount, purpose) "
+        "SELECT ?, ?, 0, ?, ?, ? FROM loom_hero_progress "
+        "WHERE guid = ? AND last_debit_id = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_LOOM_HERO_PROGRESS,
+        "DELETE FROM loom_hero_progress WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_REP_LOOM_PROGRESS_MODE,
         "INSERT INTO loom_progress_mode (guid, mode) VALUES (?, ?) "
         "ON DUPLICATE KEY UPDATE mode = VALUES(mode)", CONNECTION_SYNCH);

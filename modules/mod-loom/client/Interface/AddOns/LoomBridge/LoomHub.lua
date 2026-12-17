@@ -6,6 +6,11 @@ local sourceClass, pageKind, pageIndex, pageTotal, specFilter = nil, 1, 0, 0, 0
 local catalogNonce, awaitingPage, renderedPage, buying, buyingKey, buyingAt = 0
 local secondaryBoard, secondaryBoardNonce, secondarySelected
 local secondaryMode, secondaryLane = "list", 0
+local constellation, constellationNonce, constellationSelected
+local constellationZoom, constellationPanX, constellationPanY = 0.6, 0, 0
+local constellationBuying, constellationOwner
+local CONSTELLATION_SCALE = 0.85
+local CONSTELLATION_FIT_ZOOM = 0.1
 local reasons
 local zoom, panX, panY = 1, 0, 0
 local pending
@@ -647,6 +652,373 @@ local function buildBoard(view)
     view.result:SetJustifyH("RIGHT")
 end
 
+local classConstellationColors = {
+    [0] = {0.92, 0.74, 0.32}, [1] = {0.78, 0.61, 0.43}, [2] = {0.96, 0.55, 0.73},
+    [3] = {0.67, 0.83, 0.45}, [4] = {1.00, 0.96, 0.41}, [5] = {1.00, 1.00, 1.00},
+    [6] = {0.77, 0.12, 0.23}, [7] = {0.00, 0.44, 0.87}, [8] = {0.41, 0.80, 0.94},
+    [9] = {0.53, 0.53, 0.93}, [11] = {1.00, 0.49, 0.04},
+}
+
+local function constellationColor(classId)
+    local color = classConstellationColors[classId] or classConstellationColors[11]
+    return color[1], color[2], color[3]
+end
+
+local function constellationRow(node)
+    return constellation and constellation.rows[node.id] or {rank = 0, state = "locked", cost = node.cost}
+end
+
+local function constellationStateColor(state)
+    if state == "ready" then return 0.55, 0.94, 0.55 end
+    if state == "owned" then return 0.95, 0.78, 0.32 end
+    if state == "funds" or state == "level" then return 0.92, 0.56, 0.36 end
+    return 0.68, 0.68, 0.68
+end
+
+local function frameConstellationHub(hubId)
+    local view = views.constellations
+    if not view or not view.canvas or not LoomConstellation then return end
+    local minX, maxX, minY, maxY
+    for _, node in pairs(LoomConstellation.nodes) do
+        if node.hub == hubId then
+            minX = minX and math.min(minX, node.x) or node.x
+            maxX = maxX and math.max(maxX, node.x) or node.x
+            minY = minY and math.min(minY, node.y) or node.y
+            maxY = maxY and math.max(maxY, node.y) or node.y
+        end
+    end
+    if not minX then return end
+    local cw, ch = view.canvas:GetWidth(), view.canvas:GetHeight()
+    local spanX, spanY = math.max(120, maxX - minX), math.max(120, maxY - minY)
+    constellationZoom = math.max(0.1, math.min(2.0,
+        math.min((cw - 120) / (spanX * CONSTELLATION_SCALE), (ch - 150) / (spanY * CONSTELLATION_SCALE))))
+    local scale = constellationZoom * CONSTELLATION_SCALE
+    local cx, cy = (minX + maxX) / 2, (minY + maxY) / 2
+    constellationPanX, constellationPanY = -cx * scale, cy * scale
+    renderConstellations()
+end
+
+local function requestConstellations()
+    local view = views.constellations
+    if not view or not pairing or pairing.primary == 10 or not LoomBridge.capabilities.hero_constellation then return end
+    if not LoomConstellation or not LoomConstellation.catalogHash then
+        view.result:SetText("Constellation layout data is missing. Reinstall the Loom patch.")
+        return
+    end
+    constellationNonce = (constellationNonce or 0) % 4294967295 + 1
+    view.result:SetText("Loading constellation...")
+    local body = table.concat({pairing.revision, constellationNonce, LoomConstellation.catalogHash}, "\t")
+    if not LoomBridge.send(2978, body) then
+        view.result:SetText("Constellation request could not be sent.")
+    end
+end
+
+local function renderConstellations()
+    local view = views.constellations
+    if not view or not view.canvas then return end
+    clear(view.nodes)
+    clear(view.links)
+    clear(view.hubs)
+    view.learn:Disable()
+    view.detailIcon:Hide()
+    view.detailName:SetText("Choose a node")
+    view.detailState:SetText("")
+    view.detailBody:SetText("Click a star to inspect its Hero level, prerequisite and Loom Thread cost.")
+    local data = constellation
+    if not data then
+        view.notice:SetText(view.diag or "Waiting for constellation state...")
+        view.notice:Show()
+        view.stats:SetText("Hero constellation")
+        view.wallet:SetText("")
+        return
+    end
+    view.notice:Hide()
+    view.stats:SetText(string.format("Hero %d/30", data.heroLevel))
+    view.wallet:SetText(string.format("XP %d   |   Hero Threads %d", data.xp, data.threads))
+    local cw, ch = view.canvas:GetWidth(), view.canvas:GetHeight()
+    local scale = constellationZoom * CONSTELLATION_SCALE
+    local nodeSize = math.max(8, math.min(30, 30 * constellationZoom))
+    local hubSize = math.max(44, math.min(96, 96 * constellationZoom / 0.6))
+    local function position(x, y)
+        return cw / 2 + x * scale + constellationPanX, ch / 2 - y * scale + constellationPanY
+    end
+    local query = (view.searchBox:GetText() or ""):lower()
+    for index, link in ipairs(LoomConstellation.links) do
+        local parent = LoomConstellation.nodes[link[1]]
+        local child = LoomConstellation.nodes[link[2]]
+        if parent and child then
+            local line = view.links[index]
+            if not line then
+                line = view.canvas:CreateTexture(nil, "BACKGROUND")
+                line:SetTexture("Interface\\Buttons\\WHITE8X8")
+                view.links[index] = line
+            end
+            local x1, y1 = position(parent.x, parent.y)
+            local x2, y2 = position(child.x, child.y)
+            local dx, dy = x2 - x1, y2 - y1
+            local distance = math.sqrt(dx * dx + dy * dy)
+            line:ClearAllPoints()
+            line:SetPoint("CENTER", view.canvas, "TOPLEFT", (x1 + x2) / 2, -(y1 + y2) / 2)
+            line:SetSize(math.max(distance, 2), 2)
+            line:SetRotation(math.atan2(-dy, dx))
+            local owned = constellationRow(child).rank > 0
+            line:SetVertexColor(owned and 0.94 or 0.25, owned and 0.72 or 0.24, owned and 0.34 or 0.22, 1)
+            line:Show()
+        end
+    end
+    for _, hub in pairs(LoomConstellation.hubs) do
+        local x, y = position(hub.x, hub.y)
+        local button = view.hubs[hub.id]
+        if not button then
+            button = CreateFrame("Button", nil, view.canvas)
+            button:SetSize(96, 96)
+            button.ring = button:CreateTexture(nil, "OVERLAY")
+            button.ring:SetTexture("Interface\\Buttons\\UI-Quickslot2")
+            button.ring:SetAllPoints()
+            button.icon = button:CreateTexture(nil, "ARTWORK")
+            button.icon:SetPoint("CENTER")
+            button.icon:SetSize(64, 64)
+            button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            button.name = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            button.name:SetPoint("BOTTOM", button, "TOP", 0, 4)
+            button.name:SetShadowOffset(1, -1)
+            button.count = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            button.count:SetPoint("TOP", button, "BOTTOM", 0, -3)
+            button.count:SetShadowOffset(1, -1)
+            button.barBack = button:CreateTexture(nil, "BACKGROUND")
+            button.barBack:SetTexture("Interface\\Buttons\\WHITE8X8")
+            button.barBack:SetPoint("TOPLEFT", button, "BOTTOMLEFT", 8, -17)
+            button.barBack:SetSize(80, 4)
+            button.barBack:SetVertexColor(0.08, 0.08, 0.08, 0.9)
+            button.bar = button:CreateTexture(nil, "OVERLAY")
+            button.bar:SetTexture("Interface\\Buttons\\WHITE8X8")
+            button.bar:SetPoint("TOPLEFT", button.barBack, "TOPLEFT", 0, 0)
+            button.bar:SetHeight(4)
+            button.lastClick = 0
+            button:SetScript("OnClick", function(self)
+                local now = GetTime()
+                if now - (self.lastClick or 0) < 0.35 then
+                    frameConstellationHub(self.hub.id)
+                end
+                self.lastClick = now
+            end)
+            button:SetScript("OnEnter", function(self)
+                local owned, total = 0, 0
+                for _, node in pairs(LoomConstellation.nodes) do
+                    if node.hub == self.hub.id then
+                        total = total + 1
+                        if constellationRow(node).rank > 0 then owned = owned + 1 end
+                    end
+                end
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:AddLine(self.hub.name)
+                GameTooltip:AddLine(string.format("%d / %d nodes owned", owned, total), 1, 1, 1)
+                GameTooltip:AddLine("Double-click to frame this constellation.", 0.75, 0.75, 0.75)
+                GameTooltip:Show()
+            end)
+            button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            view.hubs[hub.id] = button
+        end
+        button.hub = hub
+        button:SetSize(hubSize, hubSize)
+        button.icon:SetSize(hubSize * 2 / 3, hubSize * 2 / 3)
+        button.name:SetText(hub.name)
+        button.name:SetShown(hubSize >= 68)
+        button.count:SetShown(hubSize >= 60)
+        button.barBack:SetShown(hubSize >= 60)
+        button.bar:SetShown(hubSize >= 60)
+        button.icon:SetTexture(hub.icon)
+        local red, green, blue = constellationColor(hub.class)
+        button.ring:SetVertexColor(red, green, blue)
+        local owned, total = 0, 0
+        for _, node in pairs(LoomConstellation.nodes) do
+            if node.hub == hub.id then
+                total = total + 1
+                if constellationRow(node).rank > 0 then owned = owned + 1 end
+            end
+        end
+        button.count:SetText(owned .. "/" .. total)
+        button.barBack:SetSize(hubSize * 0.83, 4)
+        button.bar:SetWidth(hubSize * 0.83 * (total > 0 and owned / total or 0))
+        button.bar:SetVertexColor(red, green, blue)
+        button:ClearAllPoints()
+        button:SetPoint("CENTER", view.canvas, "TOPLEFT", x, -y)
+        button:Show()
+    end
+    for _, node in pairs(LoomConstellation.nodes) do
+        local row = constellationRow(node)
+        local x, y = position(node.x, node.y)
+        local button = view.nodes[node.id]
+        if not button then
+            button = CreateFrame("Button", nil, view.canvas)
+            button:SetSize(30, 30)
+            button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
+            button.icon = button:CreateTexture(nil, "ARTWORK")
+            button.icon:SetAllPoints()
+            button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            button.border = button:CreateTexture(nil, "OVERLAY")
+            button.border:SetTexture("Interface\\Buttons\\UI-Quickslot2")
+            button.border:SetPoint("CENTER")
+            button.border:SetSize(38, 38)
+            button.rank = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            button.rank:SetPoint("BOTTOM", 0, 2)
+            button.rank:SetShadowOffset(1, -1)
+            button:SetScript("OnClick", function(self)
+                constellationSelected = self.node.id
+                renderConstellations()
+            end)
+            button:SetScript("OnEnter", function(self)
+                local item = self.node
+                local state = constellationRow(item)
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:AddLine(item.name)
+                GameTooltip:AddLine(item.description ~= "" and item.description or "No description.", 1, 1, 1, true)
+                GameTooltip:AddLine(string.format("Hero level %d   |   %d Hero Threads   |   %s",
+                    item.requiredLevel, state.cost, reasons[state.state] or state.state), 0.75, 0.75, 0.75)
+                GameTooltip:Show()
+            end)
+            button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            view.nodes[node.id] = button
+        end
+        button.node = node
+        button:SetSize(nodeSize, nodeSize)
+        button.border:SetSize(nodeSize, nodeSize)
+        button.rank:SetShown(nodeSize >= 18)
+        button:ClearAllPoints()
+        button:SetPoint("CENTER", view.canvas, "TOPLEFT", x, -y)
+        button.icon:SetTexture(node.icon)
+        button.icon:SetDesaturated(row.rank == 0 and row.state ~= "ready")
+        button.rank:SetText(row.rank > 0 and "1" or "")
+        local red, green, blue = constellationStateColor(row.state)
+        button.border:SetVertexColor(red, green, blue)
+        local matched = query == "" or node.name:lower():find(query, 1, true) or node.description:lower():find(query, 1, true)
+        button:SetAlpha(matched and 1 or 0.18)
+        button:Show()
+    end
+    local selected = constellationSelected and LoomConstellation.nodes[constellationSelected]
+    if not selected then
+        for _, node in pairs(LoomConstellation.nodes) do
+            if constellationRow(node).state == "ready" then selected = node; break end
+        end
+        selected = selected or LoomConstellation.nodes[40001]
+        constellationSelected = selected and selected.id
+    end
+    if selected then
+        local row = constellationRow(selected)
+        local ready = row.state == "ready"
+        view.detailIcon:SetTexture(selected.icon)
+        view.detailIcon:Show()
+        view.detailName:SetText(selected.name)
+        view.detailState:SetText(reasons[row.state] or row.state)
+        view.detailState:SetTextColor(constellationStateColor(row.state))
+        local owned = row.rank > 0 and "Owned" or "Not owned"
+        view.detailBody:SetText((selected.description ~= "" and selected.description or "No description.")
+            .. string.format("\n\n%s\nHero level %d required\nCost: %d Hero Threads",
+                owned, selected.requiredLevel, row.cost))
+        if constellationBuying then
+            view.learn:SetText("Retry")
+            view.learn:Enable()
+        else
+            view.learn:SetEnabled(ready)
+            view.learn:SetText(row.state == "owned" and "Learned" or "Learn")
+        end
+    end
+end
+
+local function buildConstellations(view)
+    view.nodes, view.links, view.hubs = {}, {}, {}
+    view.stats = textAt(view, 14, -10, "GameFontHighlightLarge")
+    view.stats:SetText("Hero constellation")
+    view.wallet = textAt(view, 330, -12, "GameFontHighlightSmall")
+    local searchLabel = textAt(view, 674, -12, "GameFontNormalSmall")
+    searchLabel:SetText("Search")
+    view.searchBox = CreateFrame("EditBox", nil, view, "InputBoxTemplate")
+    view.searchBox:SetPoint("TOPLEFT", 720, -7)
+    view.searchBox:SetSize(166, 22)
+    view.searchBox:SetAutoFocus(false)
+    view.searchBox:SetScript("OnTextChanged", function() renderConstellations() end)
+    view.searchBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    buttonAt(view, "Refresh", 894, -6, 88, requestConstellations)
+    local panel = panelAt(view, 10, -42, 980, 534)
+    view.canvas = CreateFrame("Frame", nil, panel)
+    view.canvas:SetAllPoints(panel)
+    view.canvas:EnableMouse(true)
+    view.canvas:EnableMouseWheel(true)
+    view.canvas:SetScript("OnMouseWheel", function(_, delta)
+        constellationZoom = math.max(0.1, math.min(2.0, constellationZoom + delta * 0.1))
+        renderConstellations()
+    end)
+    view.canvas:SetScript("OnMouseDown", function(self)
+        self.lastX, self.lastY = GetCursorPosition()
+        self:SetScript("OnUpdate", function(frame)
+            if not IsMouseButtonDown("LeftButton") then frame:SetScript("OnUpdate", nil); return end
+            local x, y = GetCursorPosition()
+            local scale = frame:GetEffectiveScale()
+            constellationPanX = math.max(-3000, math.min(3000, constellationPanX + (x - frame.lastX) / scale))
+            constellationPanY = math.max(-3000, math.min(3000, constellationPanY - (y - frame.lastY) / scale))
+            frame.lastX, frame.lastY = x, y
+            renderConstellations()
+        end)
+    end)
+    view.notice = view.canvas:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    view.notice:SetPoint("CENTER")
+    view.notice:SetWidth(700)
+    view.notice:SetWordWrap(true)
+    view.notice:SetJustifyH("CENTER")
+    view.notice:SetText("Waiting for constellation state...")
+    buttonAt(view.canvas, "Fit All", 12, -506, 88, function()
+        constellationZoom, constellationPanX, constellationPanY = CONSTELLATION_FIT_ZOOM, 0, 0
+        renderConstellations()
+    end)
+    buttonAt(view.canvas, "Reset", 108, -506, 88, function()
+        constellationZoom, constellationPanX, constellationPanY = 0.6, 0, 0
+        renderConstellations()
+    end)
+    view.result = view.canvas:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    view.result:SetPoint("BOTTOMLEFT", 208, 15)
+    view.result:SetWidth(680)
+    view.result:SetJustifyH("LEFT")
+    local detail = panelAt(view.canvas, 674, -12, 286, 220)
+    view.detailIcon = detail:CreateTexture(nil, "ARTWORK")
+    view.detailIcon:SetPoint("TOPLEFT", 12, -12)
+    view.detailIcon:SetSize(44, 44)
+    view.detailIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    view.detailName = textAt(detail, 64, -14, "GameFontNormal")
+    view.detailName:SetWidth(202)
+    view.detailName:SetWordWrap(true)
+    view.detailState = textAt(detail, 64, -42, "GameFontNormalSmall")
+    view.detailState:SetWidth(202)
+    view.detailBody = textAt(detail, 12, -66, "GameFontHighlightSmall")
+    view.detailBody:SetWidth(260)
+    view.detailBody:SetWordWrap(true)
+    view.learn = buttonAt(detail, "Learn", 12, -183, 260, function()
+        local node = constellationSelected and LoomConstellation.nodes[constellationSelected] or nil
+        if not node or not pairing then return end
+        if constellationBuying then
+            if not LoomBridge.send(2975, constellationBuying) then
+                view.result:SetText("Retry could not be sent. Press Learn again.")
+            end
+            return
+        end
+        local row = constellationRow(node)
+        if row.state ~= "ready" then return end
+        modal(node.name, string.format("Spend %d Hero Threads to unlock this node?", row.cost), function()
+            if constellationBuying then return end
+            local operation = string.format("%08x%08x%08x%08x", math.random(0, 0x7fffffff),
+                math.random(0, 0x7fffffff), math.random(0, 0x7fffffff), math.random(0, 0x7fffffff))
+            local wire = table.concat({pairing.revision, 0, 10, node.source, node.entry, node.rank}, "\t")
+            constellationBuying = wire .. "\t" .. operation
+            view.learn:Disable()
+            view.result:SetText("Learning " .. node.name .. "...")
+            if not LoomBridge.send(2975, constellationBuying) then
+                constellationBuying = nil
+                view.result:SetText("Purchase request could not be sent.")
+                renderConstellations()
+            end
+        end)
+    end)
+end
+
 local function requestSecondaryBoard()
     local v = views.secondary
     if not v or not pairing or pairing.secondary == 0 or not LoomBridge.capabilities.secondary_board then return end
@@ -856,36 +1228,24 @@ local function renderPairing()
     clear(view.choices)
     renderSecondarySpec()
     if not pairing then return end
-    view.summary:SetText("Primary: " .. (pairing.choices[pairing.primary] or (UnitClass("player")))
-        .. "    Secondary: " .. (pairing.choices[pairing.secondary] or "None"))
-    local index = 0
-    for id = 0, 32 do
-        local name = id == 0 and "Clear secondary" or pairing.choices[id]
-        if name and id ~= pairing.primary then
-            local choice = id
-            index = index + 1
-            if not view.choices[index] then
-                view.choices[index] = buttonAt(view, "", 20 + ((index - 1) % 4) * 225,
-                    -108 - math.floor((index - 1) / 4) * 33, 215, nil)
-            end
-            local b = view.choices[index]
-            b:SetText(name)
-            b:SetEnabled(choice ~= pairing.secondary)
-            b:SetScript("OnClick", function()
-                local revision = pairing.revision
-                modal(name, "Change secondary class and refresh inherited abilities? Your native class is unchanged.", function()
-                    LoomBridge.send(2964, revision .. "\t" .. choice)
-                end)
-            end)
-            b:Show()
-        end
+    local primaryName = pairing.choices[pairing.primary] or (UnitClass("player"))
+    if pairing.primary == 10 then
+        view.summary:SetText("Primary: Hero (grandfathered)    Secondary: " ..
+            (pairing.choices[pairing.secondary] or "legacy"))
+        view.result:SetText("Hero-primary characters are excluded from the constellation and are not rewritten.")
+        return
     end
+    local title = LoomPairName and LoomPairName(pairing.primary, 10) or "Unbound"
+    view.summary:SetText("Primary: " .. primaryName .. "    Secondary: Hero")
+    view.result:SetText(title .. "   |   Shared Loom progression")
 end
 
 local function renderWallet()
     local view, wallet = views.account, LoomBridge.wallet
     if not view or not wallet then return end
-    view.summary:SetText("Active: " .. wallet.mode .. "\n\nCharacter Loom Threads: " .. wallet.character .. "\nAccount Loom Threads: " .. wallet.account)
+    view.summary:SetText("Active: " .. wallet.mode .. "\n\nCharacter Loom Threads: " .. wallet.character ..
+        "\nAccount Loom Threads: " .. wallet.account ..
+        "\n\nHero Threads are per character and shown on the Constellations page.")
 end
 
 local function renderLoot()
@@ -899,14 +1259,15 @@ end
 
 local pages = {
     {"perks", "Perks", "perks"}, {"paragon", "Skill Tree", "paragon"},
-    {"dual_class", "Dual Class", "dual_class"}, {"secondary", "Secondary Advancement", "secondary_catalog"},
+    {"dual_class", "Dual Class", "dual_class"}, {"constellations", "Constellations", "hero_constellation"},
+    {"secondary", "Secondary Advancement", "secondary_catalog"},
     {"prestige", "Prestige"}, {"account", "Account", "wallet"},
     {"auto_loot", "Auto Loot", "auto_loot"},
     {"torment", "Torment", "torment_preview"}, {"vigil", "Last Vigil"},
     {"stronghold", "Stronghold"}, {"guild", "Guild"},
 }
 
-local sections = { [1] = "Character", [7] = "Loot", [8] = "World & Guild" }
+local sections = { [1] = "Character", [8] = "Loot", [9] = "World & Guild" }
 
 local function canBrowse()
     return pairing and pairing.secondary ~= 0 and LoomBridge.capabilities.secondary_catalog
@@ -1050,7 +1411,9 @@ local function paintNavigation()
     local color = themes[LoomHubTheme] or themes.Classic
     for _, tab in ipairs(tabs) do
         if tab.page[1] == "secondary" then
-            if canBrowse() then tab.button:Show() else tab.button:Hide() end
+            if canBrowse() and pairing and pairing.primary ~= 10 then tab.button:Show() else tab.button:Hide() end
+        elseif tab.page[1] == "constellations" then
+            if pairing and pairing.primary ~= 10 then tab.button:Show() else tab.button:Hide() end
         end
         local active = tab.page == current
         tab.button.fill:SetVertexColor(color[5], color[6], color[7], active and 0.28 or 0)
@@ -1129,6 +1492,7 @@ end
 
 local function switch(page)
     if page[1] == "secondary" and not canBrowse() then page = pages[3] end
+    if page[1] == "constellations" and (not pairing or pairing.primary == 10) then page = pages[3] end
     local key, label, capability = page[1], page[2], page[3]
     current = page
     for _, view in pairs(views) do view:Hide() end
@@ -1151,9 +1515,9 @@ local function switch(page)
             buildBoard(view)
         elseif key == "dual_class" then
             view.summary = textAt(view, 22, -22)
-            view.summary:SetText("Waiting for class selection...")
+            view.summary:SetText("Waiting for Hero identity...")
             local desc = textAt(view, 22, -55)
-            desc:SetText("Choose your secondary class below. Its spells and talents are bought with Loom Threads on the Secondary Advancement page.")
+            desc:SetText("Hero is the fixed secondary class. Its shared constellation is paid for with per-character Hero Threads and gated by that character's lifetime XP.")
             view.result = textAt(view, 22, -82)
             view.choices = {}
             view.specSummary = textAt(view, 22, -386)
@@ -1244,6 +1608,8 @@ local function switch(page)
             end)
             buttonAt(view, "Refresh", 232, -450, 100, requestPage)
             applySecondaryMode()
+        elseif key == "constellations" then
+            buildConstellations(view)
         elseif key == "account" then
             view.summary = textAt(view, 24, -98, "GameFontHighlightLarge")
             view.summary:SetText("Waiting for wallet...")
@@ -1282,6 +1648,9 @@ local function switch(page)
     end
     view:Show()
     if key == "paragon" then renderBoard(); requestBoard()
+    elseif key == "constellations" then
+        renderConstellations()
+        requestConstellations()
     elseif key == "secondary" then
         if LoomBridge.capabilities.secondary_board and not view.modeChosen then
             secondaryMode, view.modeChosen = "board", true
@@ -1515,8 +1884,11 @@ LoomBridge.on(2963, function(body)
         local _, unit = GameTooltip:GetUnit()
         if unit and UnitIsUnit(unit, "player") then GameTooltip:SetUnit(unit) end
     end
-    if views.dual_class and not pairing then views.dual_class.summary:SetText("Class selection unavailable.") end
+    if views.dual_class and not pairing then views.dual_class.summary:SetText("Hero identity unavailable.") end
     renderPairing()
+    if current and current[1] == "constellations" and pairing and pairing.primary ~= 10 then
+        requestConstellations()
+    end
 end)
 LoomBridge.on(2972, function(body)
     local updated = decodeSecondarySpec(body)
@@ -1652,8 +2024,52 @@ LoomBridge.on(2977, function(body)
     secondarySelected = nil
     renderSecondaryBoard()
 end)
+LoomBridge.on(2978, function(body)
+    local v = views.constellations
+    local err, errNonce = body:match("^(%a+)\t(%d+)$")
+    if err then
+        if not v or tonumber(errNonce) ~= constellationNonce then return end
+        v.diag = err == "busy" and "Constellation request throttled. Press Refresh."
+            or err == "stale" and "Constellation data or revision is stale. Reopen the hub after the update."
+            or "Constellation service unavailable."
+        renderConstellations()
+        return
+    end
+    local data, reason = LoomConstellationWire.Decode(body)
+    if not v or not data then
+        if v then
+            v.diag = reason or "Constellation snapshot rejected."
+            renderConstellations()
+        end
+        return
+    end
+    if not pairing or data.nonce ~= constellationNonce or data.revision ~= tonumber(pairing.revision) then return end
+    constellation = data
+    v.diag = nil
+    if not constellationSelected or not data.rows[constellationSelected] then
+        constellationSelected = 40001
+    end
+    renderConstellations()
+end)
+
 LoomBridge.on(2975, function(body)
     local request, status = body:match("^(.*)\t([%a_]+)$")
+    if current and current[1] == "constellations" then
+        if not constellationBuying or request ~= constellationBuying then return end
+        local v = views.constellations
+        if status == "unavailable" then
+            v.result:SetText("Purchase could not be confirmed. Press Learn again to retry the same charge.")
+            if v.learn then
+                v.learn:SetText("Retry")
+                v.learn:Enable()
+            end
+            return
+        end
+        constellationBuying = nil
+        v.result:SetText(status == "ok" and "Node unlocked." or (reasons[status] or ("Purchase: " .. status)))
+        requestConstellations()
+        return
+    end
     if not buying or request ~= buying or not current or current[1] ~= "secondary" then return end
     if secondaryMode == "board" and LoomBridge.capabilities.secondary_board then
         local v = views.secondary
@@ -2103,6 +2519,15 @@ entry:RegisterEvent("PLAYER_ENTERING_WORLD")
 local age, settle = 0, 0
 entry:SetScript("OnEvent", function(self, event)
     installMicroButton()
+    if event == "PLAYER_ENTERING_WORLD" then
+        -- A pending receipt belongs to the character that created it. Zone
+        -- changes keep the same GUID and keep the page state.
+        local guid = UnitGUID and UnitGUID("player")
+        if guid ~= constellationOwner then
+            constellationBuying, constellationSelected, constellation = nil, nil, nil
+            constellationOwner = guid
+        end
+    end
     if event == "PLAYER_LOGIN" then
         age, settle = 0, 0
         self:SetScript("OnUpdate", function(frame, elapsed)

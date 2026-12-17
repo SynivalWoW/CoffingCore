@@ -17,6 +17,8 @@ MEMBERS = (
     "Interface\\AddOns\\LoomBridge\\LoomPerks.lua",
     "Interface\\AddOns\\LoomBridge\\LoomCheckpoints.lua",
     "Interface\\AddOns\\LoomBridge\\LoomPairNames.lua",
+    "Interface\\AddOns\\LoomBridge\\LoomConstellationData.lua",
+    "Interface\\AddOns\\LoomBridge\\LoomConstellationWire.lua",
     "Interface\\AddOns\\LoomBridge\\LoomBoardWire.lua",
     "Interface\\AddOns\\LoomBridge\\LoomHub.lua",
     "Interface\\AddOns\\LoomBridge\\LoomXPBar.lua",

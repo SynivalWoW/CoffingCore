@@ -1,4 +1,5 @@
 #include "LoomSecondaryPurchases.h"
+#include "LoomConstellation.h"
 #include "LoomSecondaryPurchaseSQL.h"
 #include "LoomSecondaryPurchaseContext.h"
 #include "LoomSecondaryOwnership.h"
@@ -61,6 +62,14 @@ std::optional<std::vector<Grant>> LoadActiveGrants(Player const* player)
     {
         if (row.Build && row.Build != ctx->Spec) continue;
         if (!DualClass::IsActiveOwner(player->getClass(), ctx->Secondary, row.Source)) continue;
+        if (ctx->Secondary == SecondaryCatalog::HeroClass && !row.Build &&
+            Constellation::IsManifestGrant(row.Source, row.Entry, row.Rank, row.Spell) &&
+            DualClass::CanProjectSecondarySpell(*player, row.Spell))
+        {
+            accepted.push_back(row);
+            highest[{row.Source,row.Entry}] = {row.Source,row.Entry,row.Rank,row.Spell};
+            continue;
+        }
         Request r{ctx->DualRevision,ctx->SpecRevision,ctx->Secondary,row.Source,row.Entry,row.Rank,{}};
         auto decision = Check(catalog, *ctx, r, accepted, IsReviewedRank);
         if (decision.Status != "ok" || decision.Spell != row.Spell || decision.Build != row.Build ||
@@ -79,6 +88,12 @@ namespace
 {
 std::string_view Buy(Player* player, Request const& request)
 {
+    // Hero-primary rows are grandfathered. They cannot buy through either the
+    // old secondary catalog or the shared Hero constellation.
+    if (player->getClass() == SecondaryCatalog::HeroClass)
+        return "locked";
+    if (request.Secondary == SecondaryCatalog::HeroClass)
+        return Constellation::Buy(player, request);
     if (!DualClass::ReserveSecondaryPurchase(*player)) return "throttled";
     auto map = player->FindMap();
     if (!player->IsInWorld() || !player->IsAlive() || player->IsInCombat() || player->IsInFlight() ||

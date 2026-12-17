@@ -245,6 +245,8 @@ void AddSC_loom_comm()
             features += "|secondary_catalog";
         if (handlers.contains(2977))
             features += "|secondary_board";
+        if (handlers.contains(2978))
+            features += "|hero_constellation";
         if (handlers.contains(2966) && handlers.contains(2967))
             features += "|auto_loot";
         if (handlers.contains(TormentStartOpcode))

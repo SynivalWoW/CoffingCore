@@ -12,6 +12,7 @@ if(NOT MODULE_MOD-LOOM-DUALCLASS STREQUAL "disabled")
         "${CMAKE_SOURCE_DIR}/modules/mod-loom-dualclass/tests/LoomSecondaryCatalogTest.cpp"
         "${CMAKE_SOURCE_DIR}/modules/mod-loom-dualclass/tests/LoomSecondaryPurchasesTest.cpp"
         "${CMAKE_SOURCE_DIR}/modules/mod-loom-dualclass/tests/LoomSecondaryBoardGraphTest.cpp"
+        "${CMAKE_SOURCE_DIR}/modules/mod-loom-dualclass/tests/LoomConstellationTest.cpp"
         "${CMAKE_SOURCE_DIR}/modules/mod-loom-dualclass/tests/LoomPairNamesTest.cpp"
         "${CMAKE_SOURCE_DIR}/modules/mod-loom-dualclass/tests/LoomSecondaryPowerRulesTest.cpp"
         "${CMAKE_SOURCE_DIR}/modules/mod-loom-dualclass/tests/LoomSecondaryOwnershipTest.cpp"

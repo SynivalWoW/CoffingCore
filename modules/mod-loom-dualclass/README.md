@@ -12,7 +12,7 @@ or Path script binding is missing. A mana variant of Battle Shout remains specif
 
 | Loom message | Request | Response |
 | --- | --- | --- |
-| 2963 | Empty body | `1<TAB>primary<TAB>secondary<TAB>revision`, followed by `id<TAB>localized name` rows; `error` if state unavailable. |
+| 2963 | Empty body | `1<TAB>primary<TAB>secondary<TAB>revision`; `error` if state unavailable. The retired class picker sends no name rows. |
 | 2964 | `revision<TAB>secondary` (0 clears) | 2965 result and the current snapshot; a malformed message receives only a result. |
 | 2965 | — | `ok`, `malformed`, `unavailable`, `stale`, `blocked`, `class`, `unchanged`, or `throttled`. |
 | 2972 | Empty body | Version, secondary, pair revision, spec revision, selected spec ID and TP/AE/TE budgets, followed by spec ID/name rows. |
@@ -20,6 +20,25 @@ or Path script binding is missing. A mana variant of Battle Shout remains specif
 | 2974 | Pair revision, secondary, source class, talent/spell kind, page, nonce, optional spec filter | Catalog header (13 fields, including the Loom Threads balance), then up to 10 label rows. |
 | 2975 | Pair revision, spec revision, secondary, source, entry, rank, 32-hex operation id | The request echoed with a result: `ok`, `owned`, `stale`, `locked`, `level`, `requirements`, `points`, `funds`, `blocked`, `throttled`, `unavailable` or `rank`. |
 | 2977 | Pair revision, secondary, source class, spec (0 = shared lane), nonce | Board header (9 fields: version, revision, secondary, source, spec, spec revision, balance, row count, nonce), then 15-field rows: entry, lane, branch, parent 1–3, x, y, rank, max rank, Loom Threads cost, state, name, description, icon. |
+| 2978 | Pair revision, nonce, catalog hash | Header (8 fields: version, catalog hash, revision, Hero level, lifetime XP, Hero Threads, node count, nonce), then 4-field rows: node ID, rank, state, cost. Errors are `busy<TAB>nonce`, `stale<TAB>nonce` or `unavailable<TAB>nonce`. |
+
+The Hero constellation requires capability `hero_constellation`. Its 330-node layout, names, descriptions and
+icons are generated into `LoomConstellationData.h` and `LoomConstellationData.lua`; 2978 streams only mutable
+state. A mismatched catalog hash or pair revision is refused as `stale`. Nodes cost 100–600 Hero Threads;
+TP/AE/TE are not spent. Hero level and Hero Threads are per character. Every XP award accrues into
+`loom_hero_progress`, and a constellation purchase debits only that ledger even when the Loom wallet is in
+account mode. `rev_20261210_01_loom_hero_progress.sql` creates the ledger and backfills character-wallet XP;
+account-mode XP earned before this migration has no per-character attribution. `.loomaddxp` credits the
+selected wallet and the character's Hero ledger. The 2975 purchase wire is unchanged and maps a manifest
+node to its source class, entry and rank.
+
+Hero (class 10) is the fixed secondary for new and migrated characters. The old class picker is gone; a
+server-side 2964 request for any other secondary returns `class`. `rev_20261208_01_loom_hero_constellation.sql`
+moves normal pairs and their receipts to Hero, clears build IDs for the shared constellation and leaves
+Hero-primary rows untouched. Hero-primary characters see no Dual Class or Constellation page and cannot
+purchase through 2975. Legacy receipts outside the manifest remain active grants. If an old secondary row
+and an existing Hero row share a rank key (source, entry and rank), the existing Hero row wins even when the
+spells differ; the old row is deleted. Character deletion removes the character's `loom_hero_progress` row.
 
 The Secondary Advancement page defaults to the 2977 board when the server advertises `secondary_board`;
 the 2974 catalog remains the list toggle. A board snapshot carries the shared lane and one source

@@ -8,6 +8,8 @@
 LoomBridge.lua
 LoomPerks.lua
 LoomPairNames.lua
+LoomConstellationData.lua
+LoomConstellationWire.lua
 LoomBoardWire.lua
 LoomHub.lua
 LoomXPBar.lua

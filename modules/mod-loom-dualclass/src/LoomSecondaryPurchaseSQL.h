@@ -2,9 +2,21 @@
 #include <string_view>
 namespace Loom::SecondaryPurchases
 {
-// The buyer debits the wallet first, then appends this rank with the same
-// operation id. Two snapshots of the same secondary always propose the same
-// next sequence (unique across specs).
+inline constexpr std::string_view HeroPurchasePurpose = "hero.purchase";
+// Runs inside the Hero debit transaction. The matching debit receipt must
+// exist with the same actor, character scope 0 and purpose. A duplicate key
+// or failed insert aborts the transaction and rolls the debit back.
+inline constexpr std::string_view AppendHeroRank = R"SQL(
+INSERT INTO loom_secondary_purchase
+ (guid,secondary_class,sequence_id,build_id,source_class,entry_id,rank_no,spell_id,
+  tab_id,choice_group,tp_cost,ae_cost,te_cost,operation_id)
+ SELECT d.guid,d.secondary_class,{},{},{},{},{},{},{},{},{},{},{},{}
+ FROM loom_dual_class d
+ WHERE d.guid={} AND d.primary_class={} AND d.secondary_class={} AND d.revision={}
+ AND EXISTS (SELECT 1 FROM loom_progress_debit
+   WHERE operation_id='{}' AND actor_guid={} AND scope=0 AND purpose={})
+)SQL";
+
 inline constexpr std::string_view AppendRank = R"SQL(
 INSERT INTO loom_secondary_purchase
  (guid,secondary_class,sequence_id,build_id,source_class,entry_id,rank_no,spell_id,

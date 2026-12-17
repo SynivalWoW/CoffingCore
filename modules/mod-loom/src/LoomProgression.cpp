@@ -3,6 +3,7 @@
 #include "Chat.h"
 #include "CommandScript.h"
 #include "DatabaseEnv.h"
+#include "Log.h"
 #include "LoomComm.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -155,14 +156,18 @@ public:
         credit->SetData(2, uint64(amount) * 10);
         auto transaction = CharacterDatabase.BeginTransaction();
         transaction->Append(credit);
+        auto* hero = CharacterDatabase.GetPreparedStatement(CHAR_INS_LOOM_HERO_AWARD);
+        hero->SetData(0, CharacterId(player));
+        hero->SetData(1, uint64(amount) * 10);
+        transaction->Append(hero);
         if (!CharacterDatabase.AsyncCommitTransaction(transaction).m_future.get())
         {
             handler->SendSysMessage("Loom XP grant failed.");
             return true;
         }
 
-        handler->PSendSysMessage("Granted {} spendable Loom XP to your {} wallet.", amount,
-            mode == Loom::WalletMode::Character ? "character" : "account");
+        handler->PSendSysMessage("Granted {} spendable Loom Threads to your {} wallet and this character's Hero progress.",
+            amount, mode == Loom::WalletMode::Character ? "character" : "account");
         SendSnapshot(player);
         return true;
     }
@@ -174,9 +179,14 @@ public:
             return false;
 
         Loom::WalletSnapshot const snapshot = Loom::ReadWallet(player);
-        handler->PSendSysMessage("Loom XP: {} wallet selected; character {}, account {}.",
+        handler->PSendSysMessage("Loom Threads: {} wallet selected; character {}, account {}.",
             snapshot.mode == Loom::WalletMode::Character ? "character" : "account",
             snapshot.characterBalance, snapshot.accountBalance);
+        if (std::optional<Loom::WalletTotals> const hero = Loom::ReadHeroTotals(player))
+            handler->PSendSysMessage("Hero progress: {} lifetime Loom XP, {} Hero Threads.",
+                hero->earnedXp, Loom::AvailableFromTotals(hero->earnedXp, hero->spentXp));
+        else
+            handler->SendSysMessage("Hero progress is unavailable.");
         return true;
     }
 
@@ -208,6 +218,20 @@ WalletSnapshot ReadWallet(Player const* player)
     return ParseSnapshot(CharacterDatabase.Query(SnapshotStatement(player)));
 }
 
+std::optional<WalletTotals> ReadHeroTotals(Player const* player)
+{
+    WalletTotals totals;
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_LOOM_HERO_PROGRESS);
+    stmt->SetData(0, CharacterId(player));
+    PreparedQueryResult result = CharacterDatabase.Query(stmt);
+    if (!result)
+        return std::nullopt;
+    Field* fields = result->Fetch();
+    totals.earnedXp = fields[0].IsNull() ? 0 : fields[0].Get<uint64>();
+    totals.spentXp = fields[1].IsNull() ? 0 : fields[1].Get<uint64>();
+    return totals;
+}
+
 void CreditAward(Player* player, uint64 awarded)
 {
     if (!player || !player->GetSession() || !awarded)
@@ -225,10 +249,26 @@ void CreditAward(Player* player, uint64 awarded)
     stmt->SetData(0, static_cast<uint8>(mode));
     stmt->SetData(1, mode == WalletMode::Character ? CharacterId(player) : player->GetSession()->GetAccountId());
     stmt->SetData(2, awarded);
-    CharacterDatabase.Execute(stmt);
+
+    // Hero progression accrues in every wallet mode, so account mode cannot
+    // move a character's Hero level or Hero Threads. One transaction keeps
+    // both ledgers aligned when either insert fails.
+    CharacterDatabasePreparedStatement* hero = CharacterDatabase.GetPreparedStatement(CHAR_INS_LOOM_HERO_AWARD);
+    hero->SetData(0, CharacterId(player));
+    hero->SetData(1, awarded);
+    auto transaction = CharacterDatabase.BeginTransaction();
+    transaction->Append(stmt);
+    transaction->Append(hero);
+    player->GetSession()->AddTransactionCallback(
+        CharacterDatabase.AsyncCommitTransaction(transaction)).AfterComplete(
+        [guid = player->GetGUID().GetCounter(), awarded](bool success)
+        {
+            if (!success)
+                LOG_ERROR("sql.sql", "Loom progression award failed for guid {} ({} XP)", guid, awarded);
+        });
 
     ChatHandler(player->GetSession()).PSendSysMessage(
-        "Loom progression: recording 10% of {} awarded XP toward your {} wallet.",
+        "Loom progression: {} awarded XP recorded toward Hero progress and 10% toward your {} wallet.",
         awarded, mode == WalletMode::Character ? "character" : "account");
 }
 
@@ -293,6 +333,52 @@ DebitResult TryDebit(Player* player, uint64 amount, std::string const& operation
     receipt->SetData(7, request.owner);
     receipt->SetData(8, operationId);
     transaction->Append(receipt);
+
+    bool const committed = CharacterDatabase.AsyncCommitTransaction(transaction).m_future.get();
+    return ClassifyDebitAttempt(committed, request, ReadDebitReceipt(operationId));
+}
+
+DebitResult TryDebitHero(Player* player, uint64 amount, std::string const& operationId,
+    std::string const& purpose, std::string_view extraSql)
+{
+    if (!player || !player->GetSession())
+        return DebitResult::InvalidRequest;
+
+    // Hero spends always use the character track. The purpose is distinct from
+    // a wallet purchase, so a wallet receipt cannot fund a free Hero node.
+    DebitRequest const request{
+        CharacterId(player),
+        WalletMode::Character,
+        CharacterId(player),
+        amount,
+        operationId,
+        purpose
+    };
+    if (!IsValidDebitRequest(request))
+        return DebitResult::InvalidRequest;
+
+    if (std::optional<DebitRequest> const receipt = ReadDebitReceipt(operationId))
+        return ClassifyDebitAttempt(false, request, receipt);
+
+    CharacterDatabaseTransaction transaction = CharacterDatabase.BeginTransaction();
+    CharacterDatabasePreparedStatement* debit = CharacterDatabase.GetPreparedStatement(CHAR_UPD_LOOM_HERO_DEBIT);
+    debit->SetData(0, amount);
+    debit->SetData(1, operationId);
+    debit->SetData(2, request.owner);
+    debit->SetData(3, amount);
+    transaction->Append(debit);
+
+    CharacterDatabasePreparedStatement* receipt = CharacterDatabase.GetPreparedStatement(CHAR_INS_LOOM_HERO_DEBIT);
+    receipt->SetData(0, operationId);
+    receipt->SetData(1, request.actorGuid);
+    receipt->SetData(2, request.owner);
+    receipt->SetData(3, amount);
+    receipt->SetData(4, purpose);
+    receipt->SetData(5, request.owner);
+    receipt->SetData(6, operationId);
+    transaction->Append(receipt);
+    if (!extraSql.empty())
+        transaction->Append(extraSql);
 
     bool const committed = CharacterDatabase.AsyncCommitTransaction(transaction).m_future.get();
     return ClassifyDebitAttempt(committed, request, ReadDebitReceipt(operationId));

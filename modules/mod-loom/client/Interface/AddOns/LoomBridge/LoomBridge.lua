@@ -124,7 +124,7 @@ end)
 
 LoomBridge.on(2959, function(body)
     if not LoomBridge.capabilities.loom_hub or not body:match("^1[|%a_]*$") then return end
-    local features = { paragon = true, dual_class = true, secondary_talents = true, secondary_catalog = true, secondary_board = true, auto_loot = true, torment_preview = true }
+    local features = { paragon = true, dual_class = true, secondary_talents = true, secondary_catalog = true, secondary_board = true, hero_constellation = true, auto_loot = true, torment_preview = true }
     for name in pairs(features) do LoomBridge.capabilities[name] = nil end
     for name in body:gmatch("|([%a_]+)") do
         if features[name] then LoomBridge.capabilities[name] = true end

@@ -32,6 +32,7 @@ using namespace Loom::DualClass;
 
 void AddSC_loom_secondary_talents();
 void AddSC_loom_secondary_board();
+void AddSC_loom_hero_constellation();
 
 namespace
 {
@@ -108,6 +109,21 @@ std::optional<Selection> RefreshSelection(Player const& player)
     return selection;
 }
 
+void EnsureHeroSelection(Player& player)
+{
+    if (player.getClass() == CLASS_HERO)
+        return; // Grandfathered Hero-primary rows are never rewritten.
+    // A cleared legacy picker row is secondary 0. Repair only that sentinel;
+    // other stored choices belong to the explicit migration transaction.
+    CharacterDatabase.DirectExecute(
+        "UPDATE loom_dual_class SET secondary_class=10, revision=revision+1 "
+        "WHERE guid={} AND primary_class={} AND secondary_class=0",
+        player.GetGUID().GetCounter(), uint32(player.getClass()));
+    CharacterDatabase.DirectExecute(
+        "INSERT IGNORE INTO loom_dual_class (guid,primary_class,secondary_class,revision) VALUES ({},{},10,1)",
+        player.GetGUID().GetCounter(), uint32(player.getClass()));
+}
+
 bool ReserveWrite(Player const& player)
 {
     uint32 const now = getMSTime();
@@ -127,18 +143,6 @@ bool CanChangeSelection(Player const& player)
         map && !map->Instanceable();
 }
 
-std::string ClassName(ChrClassesEntry const& entry, LocaleConstant locale)
-{
-    char const* name = locale < TOTAL_LOCALES ? entry.name[locale] : nullptr;
-    if (!name || !*name)
-        name = entry.name[LOCALE_enUS];
-    std::string label = name && *name ? name : "Class " + std::to_string(entry.ClassID);
-    for (char& byte : label)
-        if (byte == '\t' || byte == '\r' || byte == '\n')
-            byte = ' ';
-    return label;
-}
-
 void SendSnapshot(Player* player, std::optional<Selection> const& selection)
 {
     if (!selection || !player->GetSession())
@@ -149,14 +153,8 @@ void SendSnapshot(Player* player, std::optional<Selection> const& selection)
 
     std::string body = "1\t" + std::to_string(player->getClass()) + "\t" +
         std::to_string(UsableSecondary(*player, *selection)) + "\t" + std::to_string(selection->revision);
-    for (uint32 classId = CLASS_WARRIOR; classId <= LastClass; ++classId)
-    {
-        if (!IsAvailableSecondary(*player, classId) && classId != player->getClass())
-            continue;
-        if (ChrClassesEntry const* entry = sChrClassesStore.LookupEntry(classId))
-            body += "\n" + std::to_string(classId) + "\t" +
-                ClassName(*entry, player->GetSession()->GetSessionDbcLocale());
-    }
+    // The class picker is retired. Hero is the only selectable secondary and
+    // its name is composed from the primary class by the client.
     Loom::Send(player, SnapshotOpcode, body);
 }
 
@@ -265,6 +263,12 @@ void HandleSelection(Player* player, std::string const& body)
     }
 
     uint8 const primary = player->getClass();
+    if (request->secondaryClass != CLASS_HERO)
+    {
+        Loom::Send(player, ResultOpcode, "class");
+        SendSnapshot(player, selection);
+        return;
+    }
     auto const policy = CheckSelectionChange(*selection, *request, primary,
         CanChangeSelection(*player), IsAvailableSecondary(*player, request->secondaryClass));
     if (policy != ChangeResult::Ok)
@@ -323,6 +327,7 @@ public:
 
     void OnPlayerLogin(Player* player) override
     {
+        EnsureHeroSelection(*player);
         SyncSecondary(*player, RefreshSelection(*player));
     }
 
@@ -388,6 +393,9 @@ public:
         CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_LOOM_DUAL_CLASS);
         stmt->SetData(0, guid);
         transaction->Append(stmt);
+        CharacterDatabasePreparedStatement* hero = CharacterDatabase.GetPreparedStatement(CHAR_DEL_LOOM_HERO_PROGRESS);
+        hero->SetData(0, guid);
+        transaction->Append(hero);
     }
 };
 }
@@ -441,6 +449,7 @@ void Loom::DualClass::RefreshPurchasedSpells(Player* player)
 void Addmod_loom_dualclassScripts()
 {
     AddSC_loom_secondary_board();
+    AddSC_loom_hero_constellation();
     Loom::RegisterHandler(2971, [](Player* viewer, std::string const& body)
     {
         if (!body.empty()) return;

@@ -353,8 +353,12 @@ std::optional<Loom::SecondaryPurchases::Context> Loom::DualClass::BuildPurchaseC
     if (!secondary) return {};
     uint32 tp = 0, ae = 0, te = 0;
     if (!Budget(p, secondary, tp, ae, te)) return {};
-    if (s.spec && (secondary == CLASS_HERO || !Specs().contains(secondary) ||
-        !Specs().at(secondary).contains(s.spec))) return {};
+    // Hero is a fixed shared progression, not a secondary specialization. A
+    // migrated spec receipt may remain for audit, but purchases use revision 0
+    // and the constellation gates instead.
+    if (secondary == CLASS_HERO)
+        return SecondaryPurchases::Context{secondary,s.dual,0,0,p.GetLevel(),{tp,ae,te}};
+    if (s.spec && (!Specs().contains(secondary) || !Specs().at(secondary).contains(s.spec))) return {};
     return SecondaryPurchases::Context{secondary,s.dual,s.revision,s.spec,p.GetLevel(),{tp,ae,te}};
 }
 
