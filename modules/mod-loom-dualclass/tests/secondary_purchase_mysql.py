@@ -40,7 +40,9 @@ def run(bin_dir):
     root = Path(__file__).resolve().parents[3]
     sql_dir = root / "data/sql/updates/pending_db_characters"
     template = (Path(__file__).resolve().parents[1] / "src/LoomSecondaryPurchaseSQL.h").read_text()
-    insert = re.search(r'R"SQL\((.+?)\)SQL"', template, re.S)[1]
+    match = re.search(r'AppendRank = R"SQL\((.+?)\)SQL"', template, re.S)
+    assert match, "AppendRank template missing"
+    insert = match[1]
     assert insert.count("{}") == 18, "insert template placeholder count changed"
     mysql = str(bin_dir / "mysql.exe")
     mysqld = str(bin_dir / "mysqld.exe")

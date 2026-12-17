@@ -102,6 +102,13 @@ INSERT INTO loom_progress_wallet (scope, owner, earned_xp, spent_xp) VALUES
             assert "actor_guid={}" in hero_insert and "scope=0" in hero_insert and "purpose={}" in hero_insert
             assert "ON DUPLICATE KEY" not in hero_insert.upper()
             assert 'HeroPurchasePurpose = "hero.purchase"' in sql_header
+
+            def hero_insert_fails(sql):
+                try:
+                    query(sql)
+                except RuntimeError:
+                    return
+                raise AssertionError("Hero insert must fail instead of silently committing")
             query("CREATE TABLE loom_progress_debit (operation_id VARCHAR(32) PRIMARY KEY, "
                   "actor_guid INT, scope TINYINT, owner BIGINT, amount BIGINT, purpose VARCHAR(64))")
             db_source = (ROOT / "src/server/database/Database/Implementation/CharacterDatabase.cpp").read_text()
@@ -133,20 +140,27 @@ INSERT INTO loom_progress_wallet (scope, owner, earned_xp, spent_xp) VALUES
                                      "'" + "5" * 32 + "'", 1, 1, 10, 3, "5" * 32, 1, "'hero.purchase'"))
             assert query("SELECT CONCAT(secondary_class,':',build_id,':',entry_id,':',spell_id) "
                          "FROM loom_secondary_purchase WHERE guid=1 AND sequence_id=5") == "10:0:404:1404"
-            # No receipt for this operation: the same insert must not grant a node.
-            query(hero_insert.format(6, 0, 6, 405, 1, 1405, 0, 0, 0, 0, 0,
-                                     "'" + "7" * 32 + "'", 1, 1, 10, 3, "7" * 32, 1, "'hero.purchase'"))
+            # No receipt for this operation: the fallback row fails the table
+            # checks and aborts the transaction instead of granting a node.
+            hero_insert_fails(hero_insert.format(6, 0, 6, 405, 1, 1405, 0, 0, 0, 0, 0,
+                                                 "'" + "7" * 32 + "'", 1, 1, 10, 3, "7" * 32, 1, "'hero.purchase'"))
             assert query("SELECT COUNT(*) FROM loom_secondary_purchase WHERE guid=1 AND sequence_id=6") == "0"
             # A wallet purchase receipt must not fund a Hero rank.
             query("INSERT INTO loom_progress_debit VALUES (REPEAT('0',32),1,0,1,1,'secondary.purchase')")
-            query(hero_insert.format(7, 0, 6, 406, 1, 1406, 0, 0, 0, 0, 0,
-                                     "'" + "0" * 32 + "'", 1, 1, 10, 3, "0" * 32, 1, "'hero.purchase'"))
+            hero_insert_fails(hero_insert.format(7, 0, 6, 406, 1, 1406, 0, 0, 0, 0, 0,
+                                                 "'" + "0" * 32 + "'", 1, 1, 10, 3, "0" * 32, 1, "'hero.purchase'"))
             assert query("SELECT COUNT(*) FROM loom_secondary_purchase WHERE guid=1 AND sequence_id=7") == "0"
             # An account-scope receipt with the Hero purpose must also be refused.
             query("INSERT INTO loom_progress_debit VALUES (REPEAT('f',32),1,1,1,1,'hero.purchase')")
-            query(hero_insert.format(8, 0, 6, 408, 1, 1408, 0, 0, 0, 0, 0,
-                                     "'" + "f" * 32 + "'", 1, 1, 10, 3, "f" * 32, 1, "'hero.purchase'"))
+            hero_insert_fails(hero_insert.format(8, 0, 6, 408, 1, 1408, 0, 0, 0, 0, 0,
+                                                 "'" + "f" * 32 + "'", 1, 1, 10, 3, "f" * 32, 1, "'hero.purchase'"))
             assert query("SELECT COUNT(*) FROM loom_secondary_purchase WHERE guid=1 AND sequence_id=8") == "0"
+            # A stale pair revision must fail rather than skip the insert and
+            # leave the enclosing transaction with a paid receipt.
+            query("INSERT INTO loom_progress_debit VALUES (REPEAT('ab',16),1,0,1,1,'hero.purchase')")
+            hero_insert_fails(hero_insert.format(11, 0, 6, 409, 1, 1409, 0, 0, 0, 0, 0,
+                                                 "'" + "ab" * 16 + "'", 1, 1, 10, 99, "ab" * 16, 1, "'hero.purchase'"))
+            assert query("SELECT COUNT(*) FROM loom_secondary_purchase WHERE guid=1 AND sequence_id=11") == "0"
             # A legacy rank with another spell must reject the insert so the
             # enclosing transaction rolls the debit back.
             query("INSERT INTO loom_secondary_purchase "
@@ -165,7 +179,7 @@ INSERT INTO loom_progress_wallet (scope, owner, earned_xp, spent_xp) VALUES
             assert query("SELECT COUNT(*) FROM loom_secondary_purchase WHERE guid=1 AND sequence_id=10") == "0"
             query("DELETE FROM loom_hero_progress WHERE guid=1")
             assert query("SELECT COUNT(*) FROM loom_hero_progress WHERE guid=1") == "0"
-            print("Loom Hero migration: pair move, Hero row wins rank-key collision, atomic receipt accepted, missing/wallet/account receipt refused")
+            print("Loom Hero migration: pair move, Hero row wins rank-key collision, atomic receipt accepted, missing/wallet/account receipt and stale revision refused")
         finally:
             if server.poll() is None:
                 query("SHUTDOWN", "")
